@@ -22,6 +22,14 @@ spring:
       port: ${REDIS_PORT:6379}
       timeout: 500ms               # fail fast so redirects can fall back to Postgres
 
+  task:
+    execution:                     # executor for @Async click recording
+      thread-name-prefix: async-
+      pool:
+        core-size: 2
+        max-size: 8
+        queue-capacity: 10000      # bounded: when full, new clicks are dropped (logged), redirects unaffected
+
   cache:
     type: redis
     redis:

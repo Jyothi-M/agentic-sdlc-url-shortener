@@ -19,13 +19,18 @@
 - Every successful redirect records one click event (FR-3).
 
 ### FR-3 Record clicks
-- Each redirect stores: link reference, timestamp, **hashed** client IP, user agent, referrer.
-- The raw IP address is **never** persisted or logged.
-- Recording a click must not noticeably slow down or fail the redirect.
+- Each redirect stores: link reference, timestamp, **hashed** client IP, user agent (truncated to
+  512 characters), referrer (truncated to 2048 characters).
+- The raw IP address is **never** persisted or logged. It is hashed on the request thread, so even
+  the in-memory click event only carries the hash.
+- Recording a click must not noticeably slow down or fail the redirect: it happens asynchronously,
+  and any failure (hashing, a full queue, a database error) is logged and the click dropped.
 
 ### FR-4 Link analytics
-- `GET /api/v1/links/{shortCode}/stats` → total clicks, unique visitors (distinct IP hashes),
-  and clicks per day.
+- `GET /api/v1/links/{shortCode}/stats` → total clicks, unique visitors (distinct IP hashes;
+  clicks with an unknown IP are not counted), and clicks per **UTC** day, oldest first (days with
+  no clicks are omitted).
+- Stats are eventually consistent: a click may take a moment to appear after its redirect.
 - Unknown code → `404 Not Found`.
 
 ### FR-5 API documentation
@@ -52,8 +57,9 @@
 4. **Links are immutable** — no update or delete endpoints. This makes caching trivially correct.
 5. Short codes are **case-sensitive** (`abc1234` ≠ `ABC1234`) — required for base62.
 6. The long URL is stored as submitted (after validation); no normalization or reachability check.
-7. Click recording is **in-process asynchronous**: a crash may lose a small number of in-flight
-   clicks. Acceptable for a take-home; a durable queue would be used in production.
+7. Click recording is **in-process asynchronous** (Spring event + `@Async` listener on a bounded
+   queue): a crash may lose in-flight clicks, and clicks are dropped if the queue is full.
+   Acceptable for a take-home; a durable queue would be used in production.
 8. The client IP is taken from the connection, or from `X-Forwarded-For` only when running behind a
    trusted proxy (`server.forward-headers-strategy`).
 9. Rate limiting is **per application instance** (in-memory buckets). Fine for a single instance.
