@@ -209,7 +209,8 @@ column change. Hibernate validating the schema caught a real mismatch (`CHAR(64)
 
 **Choice:** unit tests for logic, plus `@SpringBootTest` integration tests against **real PostgreSQL and Redis
 via Testcontainers**. Containers are shared per JVM. Tests that need to control startup or shutdown build
-their own context against the same containers.
+their own context against the same containers. `RedisOutageIT` has a 60 s JUnit `@Timeout` (separate thread) on the class *and* on its pause/unpause lifecycle
+methods (a class-level timeout doesn't cover those), so a stalled Docker call fails fast instead of hanging CI.
 
 | Alternative | Why not |
 |---|---|
