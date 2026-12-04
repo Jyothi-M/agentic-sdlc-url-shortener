@@ -1,11 +1,27 @@
+# Patterns without a leading "/" match in every directory, so they cover service/ and orchestrator/.
+
+# Secrets: never commit .env files (service/.env, orchestrator/.env, ...). Examples are committed.
+.env
+.env.*
+!.env.example
+
+# Build output
 target/
 *.class
 *.log
-.env
 
-# IntelliJ
+# Orchestrator tooling (Python / Node), whichever it ends up using
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+dist/
+coverage/
+
+# IDEs and OS
 .idea/
 *.iml
-
-# macOS
+.vscode/
 .DS_Store
