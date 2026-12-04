@@ -25,8 +25,7 @@ management:
       exposure:
         include: health,info,metrics
 
-# Orchestrator settings. Bound to @ConfigurationProperties records when the engine is implemented;
-# see docs/ARCHITECTURE.md for what each one controls.
+# Orchestrator settings, bound to common.AppProperties; see docs/ARCHITECTURE.md for what each one controls.
 app:
   workflow:
     definition: classpath:workflows/sdlc.yml   # validated at startup: acyclic, known deps/agents/gates
@@ -39,6 +38,9 @@ app:
     branch-prefix: sdlc/
   scheduler:
     max-parallel-stages: 4                      # bounded executor for READY stages
+    polling-enabled: true                       # periodic tick: backoff expiry, timeouts, budgets (tests tick by hand)
+    poll-interval-ms: 1000
+    backoff-jitter: 0.2                         # up to +20% random jitter on retry backoff
   budgets:                                      # safe-stop: exceeding any one HALTs the run (+ rollback)
     max-wall-time: 2h                           # excludes time spent waiting for humans
     max-agent-calls: 60
@@ -49,5 +51,14 @@ app:
   policy:
     max-diff-lines: 1500
     migration-dir: service/src/main/resources/db/migration
+    pom-path: service/pom.xml                   # new <dependency> entries here need approval unless declared
   reports:
     dir: ${REPORTS_DIR:runs}                    # Markdown run reports: <dir>/<runId>.md
+  # Until the next PR adds the headless Claude Code agents (claude -p) and the git workspace, both default to
+  # scripted in-memory fakes, so the engine runs end to end with no model, no credentials and no git.
+  agents:
+    provider: ${AGENTS_PROVIDER:fake}
+  workspace:
+    provider: ${WORKSPACE_PROVIDER:fake}
+  clock:
+    fixed-at:                                   # tests only: freeze time at an instant (ISO-8601)

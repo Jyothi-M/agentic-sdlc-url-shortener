@@ -3,7 +3,8 @@
 #
 # Stage fields
 #   dependsOn         stages that must be SUCCEEDED or SKIPPED first (a join if more than one)
-#   agent             who executes it: an Agent bean name, or a built-in action (builtin:*), or none
+#   agent             who executes it: an Agent name, or a built-in action (builtin:*), or none
+#                     (real agents all run headless Claude Code, `claude -p`; tests use scripted fakes)
 #   fallbackAgent     tried once when retries with `agent` are exhausted
 #   entryGates        checked before the stage starts; failure = attempt fails
 #   exitGates         checked after the agent returns; failure = attempt fails (hard policy violations: no retry)
@@ -12,6 +13,9 @@
 #   timeout           per attempt
 #   rollback          compensation run (in reverse order) if the run rolls back
 #   reworkTarget      for approval stages: where "reject with feedback" re-plans from
+#   feedbackArtifact  artifact key a "reject with feedback" is stored under (default <id>-feedback)
+#   afterAgent        built-in action run after the agent succeeds, before exit gates (builtin:open-draft-pr)
+#   onFailure         { replanFrom: <ancestor> }: feed the failure report upstream instead of failing the run
 #   writeScope        paths this stage may change (subset of app.target.allowed-paths)
 name: sdlc
 version: 1
@@ -24,27 +28,27 @@ defaults:
 
 stages:
   - id: intake
-    agent: claude-api
+    agent: claude-code-analysis
     entryGates: [ requirement-present ]
     exitGates: [ artifact-present:requirement-spec, schema-valid:requirement-spec ]
 
   - id: ambiguity-check
     dependsOn: [ intake ]
-    agent: claude-api
+    agent: claude-code-analysis
     exitGates: [ artifact-present:ambiguity-report ]
     # Open questions in the report pause the run (AWAITING_CLARIFICATION). An answer is a new artifact
     # version, which invalidates this stage and everything downstream; the stage re-runs with the answers.
 
   - id: impact-analysis
     dependsOn: [ ambiguity-check ]
-    agent: claude-api
+    agent: claude-code-analysis
     entryGates: [ no-open-clarifications ]
     exitGates: [ artifact-present:impact-report, schema-valid:impact-report ]
     # impact-report.highImpact = schemaMigration | security | newDependency (any true => high impact)
 
   - id: design
     dependsOn: [ impact-analysis ]
-    agent: claude-api
+    agent: claude-code-analysis
     exitGates: [ artifact-present:design-doc ]
 
   - id: design-approval
@@ -52,6 +56,7 @@ stages:
     agent: none
     requiresApproval: when-high-impact          # not high impact => SKIPPED (auto, recorded as a decision)
     reworkTarget: design
+    feedbackArtifact: design-feedback
     timeout: 7d
 
   - id: implementation
@@ -76,7 +81,7 @@ stages:
 
   - id: docs
     dependsOn: [ implementation ]
-    agent: claude-api
+    agent: claude-code
     writeScope: [ "service/**/*.md", "service/docs/**" ]
     exitGates: [ policy:write-scope, policy:no-secrets ]
     rollback: drop-worktree
@@ -86,6 +91,7 @@ stages:
     agent: builtin:policy-scan                  # read-only; full guardrail scan of the implementation diff
     retry: { maxAttempts: 1 }
     requiresApproval: when-high-impact          # e.g. an undeclared new dependency => human approval
+    reworkTarget: implementation                # reject with feedback => re-plan implementation
     exitGates: [ policy:no-violations ]
 
   # --- synchronization ---
@@ -106,7 +112,8 @@ stages:
 
   - id: release-readiness
     dependsOn: [ validation ]
-    agent: claude-api                           # checklist + risk summary; then builtin push + draft PR
+    agent: claude-code-analysis                 # checklist + risk summary
+    afterAgent: builtin:open-draft-pr           # policy re-check, push branch, open draft PR (idempotent)
     entryGates: [ build-green, policy-clean ]
     exitGates: [ artifact-present:release-checklist, pr-open ]
     rollback: close-pr-and-delete-branch
@@ -116,4 +123,5 @@ stages:
     agent: none
     requiresApproval: always                    # approve => PR marked ready for review; merging stays human
     reworkTarget: implementation
+    feedbackArtifact: release-feedback
     timeout: 7d

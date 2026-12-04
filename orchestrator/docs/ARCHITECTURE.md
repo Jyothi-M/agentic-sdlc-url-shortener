@@ -8,9 +8,9 @@ implementation, tests, docs, policy checks, validation, release. The result is a
 The grading focuses on orchestration, so the engine is explicit and inspectable. Requirement-by-requirement
 mapping: [../REQUIREMENTS.md](../REQUIREMENTS.md). Conventions: [../CLAUDE.md](../CLAUDE.md).
 
-> **Status:** design and scaffold. Nothing described here as engine behaviour is implemented yet. The workflow
-> file [`workflows/sdlc.yml`](../src/main/resources/workflows/sdlc.yml) already declares the DAG below, and a
-> test keeps the two consistent.
+> **Status:** the engine core is implemented (§2–§11, §14–§17) and tested with `FakeAgent` and an in-memory
+> `FakeWorkspace` (`app.agents.provider=fake`, `app.workspace.provider=fake`, the defaults for now). Real headless
+> Claude Code agents (§12) and real git/GitHub (§13) come in the next change.
 
 ## Contents
 
@@ -47,7 +47,7 @@ flowchart LR
         engine["Run engine<br/>state machines, re-planning,<br/>retry / fallback / rollback"]
         sched["Scheduler<br/>bounded executor"]
         gates["Gates + policy guardrails"]
-        agents["Agents<br/>Fake | Claude API | Claude Code"]
+        agents["Agents<br/>Fake | headless Claude Code"]
         ws["Workspace<br/>git worktrees, merge, PR"]
         audit["Audit log<br/>hash-chained"]
         metrics["Metrics<br/>Micrometer + summary"]
@@ -55,7 +55,7 @@ flowchart LR
     end
     pg[("PostgreSQL :5433<br/>runs, stages, artifacts,<br/>decisions, audit")]
     repo[("This repo<br/>baseline v1.1-layer1<br/>changes: service/** only")]
-    claude[(Claude API)]
+    claude[(claude -p)]
     gh[(GitHub<br/>draft PR)]
     md[/"orchestrator/runs/&lt;runId&gt;.md"/]
 
@@ -83,7 +83,7 @@ The workflow lives in YAML ([`workflows/sdlc.yml`](../src/main/resources/workflo
 |---|---|
 | `id` | Unique stage id. |
 | `dependsOn` | Stages that must be `SUCCEEDED` or `SKIPPED` first. More than one makes the stage a **join**. |
-| `agent` | Who executes the stage: an `Agent` bean (`claude-api`, `claude-code`, fakes in tests), a built-in action (`builtin:merge`, `builtin:mvn-verify`, `builtin:policy-scan`), or `none` for pure human checkpoints. |
+| `agent` | Who executes the stage: an `Agent` bean (`claude-code-analysis`, `claude-code`, `claude-code-conservative`; fakes until the real ones land), a built-in action (`builtin:merge`, `builtin:mvn-verify`, `builtin:policy-scan`), or `none` for pure human checkpoints. |
 | `entryGates` / `exitGates` | Named checks run before the agent and after it returns. A failing gate fails the attempt (§8). |
 | `retry` | `maxAttempts` (including the first) and exponential `backoff` (`initial`, `multiplier`, `max`) with jitter. |
 | `fallbackAgent` | Tried **once** after the primary agent's attempts are exhausted. |
@@ -93,6 +93,8 @@ The workflow lives in YAML ([`workflows/sdlc.yml`](../src/main/resources/workflo
 | `writeScope` | Paths the stage may change, always a subset of `app.target.allowed-paths` (`service/**`). |
 | `reworkTarget` | For approval stages: where "reject with feedback" re-plans from. |
 | `onFailure.replanFrom` | Feed a failure report back to an upstream stage instead of failing the run (bounded by `max-replans`). |
+| `feedbackArtifact` | For approval stages: the artifact key a "reject with feedback" creates (default `<id>-feedback`). |
+| `afterAgent` | A built-in action run after a successful agent, before the exit gates (`builtin:open-draft-pr`). |
 
 **Startup validation** checks that:
 - ids are unique;
@@ -109,17 +111,17 @@ Each run **pins the workflow version** it started with, so editing the YAML neve
 
 ```mermaid
 flowchart TD
-    intake["intake<br/><i>claude-api</i>"] --> amb["ambiguity-check<br/><i>claude-api</i>"]
+    intake["intake<br/><i>claude-code-analysis</i>"] --> amb["ambiguity-check<br/><i>claude-code-analysis</i>"]
     amb -->|"open questions"| clar{{"human: answer<br/>(run AWAITING_CLARIFICATION)"}}
     clar -.->|"new clarifications version → re-plan"| amb
-    amb --> impact["impact-analysis<br/><i>claude-api</i><br/>flags: schema / security / new dependency"]
-    impact --> design["design<br/><i>claude-api</i>"]
+    amb --> impact["impact-analysis<br/><i>claude-code-analysis</i><br/>flags: schema / security / new dependency"]
+    impact --> design["design<br/><i>claude-code-analysis</i>"]
     design --> dapp{{"design-approval<br/>when high impact, else SKIPPED"}}
     dapp -.->|"reject with feedback → re-plan"| design
     dapp --> impl["implementation<br/><i>claude-code</i>, fallback: conservative<br/>writeScope service/**"]
 
     impl --> tests["tests<br/><i>claude-code</i><br/>service/src/test/**"]
-    impl --> docs["docs<br/><i>claude-api</i><br/>service/**/*.md"]
+    impl --> docs["docs<br/><i>claude-code</i><br/>service/**/*.md"]
     impl --> scan["policy-scan<br/><i>builtin</i>, read-only<br/>approval if new dependency"]
     tests --> join(("join<br/>merge"))
     docs --> join
@@ -181,6 +183,10 @@ stateDiagram-v2
     AWAITING_APPROVAL --> HALTED: stop, or human wait timed out
     AWAITING_CLARIFICATION --> HALTED: stop, or human wait timed out
     AWAITING_APPROVAL --> ROLLED_BACK: rejected with abort - after rollback
+    RUNNING --> ROLLED_BACK: rejected with abort while other branches ran
+    AWAITING_APPROVAL --> AWAITING_CLARIFICATION: derived state changes between checkpoints
+    AWAITING_CLARIFICATION --> AWAITING_APPROVAL: derived state changes between checkpoints
+    CREATED --> HALTED: kill switch or budget before the first dispatch
     SUCCEEDED --> [*]
     FAILED --> [*]
     HALTED --> [*]
@@ -217,6 +223,8 @@ stateDiagram-v2
     SUCCEEDED --> INVALIDATED: upstream changed - re-plan
     SUCCEEDED --> ROLLED_BACK: compensation done
     FAILED --> ROLLED_BACK: compensation done
+    READY --> FAILED: cancelled by stop before dispatch
+    SKIPPED --> INVALIDATED: upstream changed - re-plan
     INVALIDATED --> [*]: next generation starts in PENDING
     SKIPPED --> [*]
     ROLLED_BACK --> [*]
@@ -267,8 +275,8 @@ Versions are immutable. A new version never overwrites an old one.
 | `ambiguity-report`, `clarifications` | ambiguity-check, human | impact-analysis onward |
 | `impact-report` | impact-analysis | design, design-approval, policy-scan |
 | `design-doc`, `design-feedback` | design, human | implementation onward |
-| `change-set` (commit, diff stats, patch hash) | implementation | tests, docs, policy-scan, join |
-| `test-change-set`, `docs-change-set`, `policy-report` | parallel stages | join, release-readiness |
+| `implementation-change-set` (commit, diff stats, patch hash) | implementation | tests, docs, policy-scan, join |
+| `tests-change-set`, `docs-change-set`, `policy-report` | parallel stages | join, release-readiness |
 | `merge-result`, `validation-report` | join, validation | release-readiness (and implementation, on re-plan) |
 | `release-checklist`, `risk-summary`, `pull-request` | release-readiness | final-approval |
 
@@ -438,10 +446,10 @@ public interface Agent {
 
 | Agent | Used by | How |
 |---|---|---|
-| `FakeAgent` (test scope) | every integration test | Scripted per stage: succeed, fail N times then succeed, time out, ask questions, emit a violating diff, flag high impact. Deterministic, so every control path is testable. |
-| `ClaudeApiAgent` | intake, ambiguity-check, impact-analysis, design, docs, release-readiness (checklist, risk) | Claude Messages API with a JSON schema per artifact, validated by the exit gate. Model configurable (`app.agents.claude-api.model`). Prompt and response are stored as artifacts, so they're traceable. |
-| `ClaudeCodeAgent` | implementation, tests | Headless `claude -p` in the stage's worktree with `--output-format json` and an allow-list of tools (read/edit files, `./mvnw` in `service/`, read-only git). No push, no web. Runs under the attempt timeout, and the process tree is killed on cancel. The orchestrator then commits the changes with `runId/stage/attempt` in the message. |
-| `claude-code-conservative` | implementation fallback | Same runner with a smaller-diff prompt and a narrower tool list. |
+| `FakeAgent` (`app.agents.provider=fake`) | every integration test, and the default until the real agents land | Scripted per stage: succeed, fail N times then succeed, take time, block, ask questions, emit a violating diff, flag high impact. Deterministic, so every control path is testable. |
+| `claude-code-analysis` (next change) | intake, ambiguity-check, impact-analysis, design, release-readiness | Headless `claude -p --output-format json` with read-only tools, asked for one JSON artifact per stage, validated by the exit gate. No Claude API key: it uses Claude Code's own login. |
+| `claude-code` (next change) | implementation, tests, docs | Headless `claude -p` in the stage's worktree with `--output-format json` and an allow-list of tools (read/edit files, `./mvnw` in `service/`, read-only git). No push, no web. Runs under the attempt timeout, and the process tree is killed on cancel. The orchestrator then commits the changes with `runId/stage/attempt` in the message. |
+| `claude-code-conservative` (next change) | implementation fallback | Same runner with a smaller-diff prompt and a narrower tool list. |
 | Built-ins | policy-scan, join, validation, PR steps | Deterministic Java/git/Maven actions behind the same interface, so they get the same retries, timeouts and audit. |
 
 Agent credentials come from the environment and are **never** included in `StageContext`, artifacts, prompts or audit events.
@@ -520,7 +528,14 @@ The dashboard and the CLI are both plain clients of the API: neither has a back 
 | `POST /api/v1/runs/{id}/stages/{stageId}/reject` | `{feedback, mode: replan \| abort}`. |
 | `POST /api/v1/runs/{id}/clarifications` | `{answers}` → new `clarifications` version → re-plan. |
 | `POST /api/v1/runs/{id}/stop` | Safe-stop the run (§9). |
-| `GET /api/v1/metrics/summary` | §15. |
+| `GET /api/v1/metrics/summary?since=24h` | §15. `since` is `24h`, `7d`, `30d` (default), `90d` or ISO-8601; runs created in the window. |
+| `GET /api/v1/runs/{id}/report` | The Markdown run report (`text/markdown`). |
+| `GET`/`POST /api/v1/kill-switch` | Read or set `{engaged}` at runtime (starts from `app.safety.kill-switch`). |
+
+`POST /runs` also accepts optional per-run `budgets` (`maxWallTime` ISO-8601, `maxAgentCalls`, `maxRetries`,
+`maxReplans`) that can only lower the configured ones. `approve` also accepts optional `generation` and
+`artifactVersionIds` for strict binding: `409` if they differ from what is awaiting. Without them, the approval
+binds to the versions recorded when the checkpoint opened and is `409` if any has been superseded.
 
 Errors are RFC 7807 `ProblemDetail`. Every `POST` takes the actor from the `X-Actor` header (§10). The **CLI**
 (`orchestrator/scripts/sdlc`, bash + curl) maps one command to each call: `start`, `status`, `approve`,
@@ -588,7 +603,7 @@ a temp file and atomically renamed. It contains:
 
 ## 17. Data model
 
-Flyway migrations arrive with the engine. This is the target schema:
+The schema is `V1__engine_schema.sql`:
 
 ```mermaid
 erDiagram
@@ -698,7 +713,7 @@ com.jyothi.orchestrator
 ├── workflow/   YAML definition, startup validation (DAG, gates, agents)          → common
 ├── run/        engine: state machines, scheduler, re-plan, retry/fallback/rollback, safe-stop, run API
 │                                       → workflow, agent, gate, artifact, workspace, audit, common
-├── agent/      Agent, StageContext, AgentResult; Claude API, Claude Code, built-ins → workflow, artifact, workspace, common
+├── agent/      Agent, StageContext, AgentResult; headless Claude Code, built-ins → workflow, artifact, workspace, common
 ├── gate/       entry/exit gate framework                                           → artifact, workspace, workflow, common
 ├── policy/     guardrails as gates                                                 → gate, workspace, common
 ├── artifact/   versioned artifacts, decisions, lineage                             → common

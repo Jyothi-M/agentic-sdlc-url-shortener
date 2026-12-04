@@ -18,8 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Keeps workflows/sdlc.yml consistent with docs/ARCHITECTURE.md until the engine's startup validator
- * exists. Structural checks only; the real validator will replace the generic ones here.
+ * Keeps workflows/sdlc.yml consistent with docs/ARCHITECTURE.md (the DAG shape the docs describe). Generic graph
+ * validation lives in {@code WorkflowValidator}; see {@code WorkflowValidatorTest}.
  */
 class SdlcWorkflowFileTest {
 
