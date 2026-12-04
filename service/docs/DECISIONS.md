@@ -124,8 +124,9 @@ The event is also the module boundary: `link/` doesn't know that `analytics/` ex
 
 **Choice:** Redis cache-aside on the redirect lookup only (`LinkLookup`, `@Cacheable`).
 
-- **What's cached:** a small `LinkTarget(id, shortCode, longUrl)` record, stored as **JSON** under
-  `link:<code>` with TTL `app.link-cache.ttl` (24 h).
+- **What's cached:** a small `LinkTarget(id, shortCode, longUrl, expiresAt)` record, stored as **JSON** under
+  `link:v2:<code>` with TTL `app.link-cache.ttl` (24 h), capped at the time left until `expiresAt`
+  (at least 1 s). The `v2` key version came with expiry, so older entries without `expiresAt` are never read.
 - **Misses** (unknown codes) are **never cached**, so a link created right after a 404 works immediately.
 - **The details and stats endpoints** read Postgres directly.
 
@@ -136,7 +137,8 @@ The event is also the module boundary: `link/` doesn't know that `analytics/` ex
 | In-process cache (Caffeine) only | Faster, but each instance has its own cold cache and nothing is shared. Could be added as an L1 later. |
 | No cache | The redirect is the hot path, and Postgres would take every click. |
 
-Caching is safe because mappings are **immutable** today. Expiry will change that (section 17).
+Caching is safe because mappings are **immutable**, including their expiry. Expiry is time-dependent, so it
+is re-checked on every cache hit (section 18).
 
 ## 10. Health and Redis outages
 
@@ -234,10 +236,29 @@ Tests are skipped inside the image build because the integration tests need Dock
 Reserved for the Layer 2 brownfield change:
 
 - **Custom aliases:** `short_code VARCHAR(32)` already fits them.
-- **Link expiry:** `url_mapping.expires_at` exists and is always `NULL`. When it's built:
-  - Expired links must resolve as not found or gone.
-  - The Redis entry must not outlive `expires_at`: add `expiresAt` to `LinkTarget` and use a per-entry TTL or
-    check after reading. See also "cache format versioning" below.
+
+## 18. Link expiry
+
+**Choice:** an optional absolute `expiresAt` on create, stored in the existing `url_mapping.expires_at`
+column (no migration). Expired links answer **410 Gone** on the redirect endpoint.
+
+- **One rule:** `LinkExpiry.isExpired(expiresAt, now)` = `expiresAt != null && now >= expiresAt`. It is used
+  by `LinkService.resolve` (cache hit or DB), by the `expired` flag on details/stats (`LinkService.isExpired`)
+  and by create-time validation, always with the injected `Clock`. Clicks are only published after
+  `resolve` succeeds, so expired links are never counted.
+- **Input:** a String parsed strictly as ISO-8601 with an offset, truncated to microseconds (Postgres precision).
+  400 when malformed, not in the future, or beyond `app.link-expiry.max-horizon` (default 365 days).
+- **410** is a ProblemDetail with `Cache-Control: no-store` and no `Location`, for GET and HEAD.
+- **Details and stats** keep returning 200 for expired links, with `expiresAt` and `expired`.
+- **Cache:** see section 9. The TTL cap only keeps Redis tidy; the re-check on every hit is what makes it correct.
+
+| Alternative | Why not |
+|---|---|
+| 404 for expired links | Indistinguishable from a typo. 410 tells the client the link existed and is gone for good. |
+| Relative expiry (`ttlSeconds`) | Ambiguous under retries and clock skew; an absolute instant is what gets stored and shown. Clients can compute it. |
+| Rely on the cache TTL only | Entries written before expiry could still be served for up to the TTL, and Spring treats a zero/negative TTL as "never expire". Re-checking on hit is cheap and exact. |
+| Jackson `Instant` for the request field | Accepts epoch numbers and offset-less input inconsistently and yields a generic error message. |
+| Delete expired rows / reuse codes | Breaks stats for expired links and could send old shares to a new destination. |
 
 ---
 
@@ -251,7 +272,7 @@ These are known and accepted for Layer 1. Each has a production fix.
 | **IPv6 /64 bypass** | Limits are per full address. One IPv6 subscriber usually controls a whole /64 (2^64 addresses), so they can rotate addresses and avoid the limit. Each new address also takes a slot in the bucket map. | Key IPv6 clients by their /64 prefix (and IPv4 optionally by /24 under attack). Add auth-based quotas. |
 | **Shared-NAT buckets** | Everyone behind one public IP (office, campus, mobile carrier NAT) shares one bucket and can be limited together. | Authenticated per-user or per-API-key quotas. Higher limits for known networks. |
 | **~1 s redirect latency during a Redis outage** | Each redirect waits for a cache read *and* a cache write to time out (500 ms each), then serves from Postgres. Measured 1.03 s with Redis stopped. One or two warnings are logged per redirect. There's no circuit breaker. | A circuit breaker (e.g. Resilience4j) or a short "Redis is down" flag that skips the cache for a while, a lower timeout, and rate-limited logging. |
-| **Cache format versioning** | Entries are JSON of `LinkTarget` with no version. If a field is **added** (e.g. `expiresAt`), entries written before the deploy deserialize with the field missing (null) for up to the 24 h TTL. For expiry that would mean "never expires". An incompatible change self-heals: the read error falls through and the entry is overwritten. | Put a version in the key prefix (`link:v2:`) whenever `LinkTarget` changes, or flush the cache on deploy. |
+| **Cache format versioning** | The key prefix carries a version (`link:v2:` since expiry). It must be bumped by hand whenever `LinkTarget` gains a field, otherwise older entries deserialize with the field missing (null) for up to the 24 h TTL. Old-version entries are left to lapse on their own TTL. | A check in CI that the prefix changes with `LinkTarget`, or flush the cache on deploy. |
 | **In-process async clicks** | Clicks still queued when the JVM crashes or is killed are **lost**. A graceful shutdown drains for up to 10 s. When the 10,000 queue is full, new clicks are dropped (logged). Stats are eventually consistent. | A durable queue (Kafka/SQS) or a transactional outbox, with idempotent consumers. |
 | **Public stats and health details** | No auth: anyone who knows or guesses a short code can read its statistics. `/actuator/health` shows component details (database type, Redis status) to anyone. | Owner tokens or auth on stats (open question 2). `show-details: when-authorized`, and actuator on a separate management port. |
 | **Bot and preview traffic counted** | Link-preview crawlers (chat apps, social networks), scanners and bots that send `GET` are counted as clicks and visitors. `HEAD` is excluded, but most previewers use `GET`. | User-agent filtering of known bots, a separate "bot" flag, and excluding prefetch requests (open question 6). |

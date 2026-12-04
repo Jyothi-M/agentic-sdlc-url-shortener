@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.jyothi.urlshortener.common.AppProperties;
 import java.net.URI;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -34,7 +35,8 @@ class LinkServiceTest {
             new LongUrlValidator(new AppProperties(URI.create("https://sho.rt"))),
             new ShortCodeProperties(7, 3),
             Clock.fixed(NOW, ZoneOffset.UTC),
-            linkLookup);
+            linkLookup,
+            new LinkExpiryProperties(Duration.ofDays(365)));
 
     @Test
     void createStoresUrlUnderGeneratedCode() {
@@ -124,7 +126,7 @@ class LinkServiceTest {
 
     @Test
     void resolveReturnsCachedOrLoadedTarget() {
-        LinkTarget target = new LinkTarget(7L, "abc1234", URL);
+        LinkTarget target = new LinkTarget(7L, "abc1234", URL, null);
         when(linkLookup.findByShortCode("abc1234")).thenReturn(Optional.of(target));
 
         assertThat(service.resolve("abc1234")).isEqualTo(target);

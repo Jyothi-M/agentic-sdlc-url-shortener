@@ -26,18 +26,29 @@ public class Link {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Reserved for link expiry (not implemented yet); always {@code null}. */
-    @Column(name = "expires_at")
+    /** When the link stops redirecting; {@code null} means never. Set at creation only. */
+    @Column(name = "expires_at", updatable = false)
     private Instant expiresAt;
 
     protected Link() {
         // for JPA
     }
 
+    /** A link that never expires. */
     public Link(String shortCode, String longUrl, Instant createdAt) {
+        this(shortCode, longUrl, createdAt, null);
+    }
+
+    public Link(String shortCode, String longUrl, Instant createdAt, Instant expiresAt) {
         this.shortCode = shortCode;
         this.longUrl = longUrl;
         this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+    }
+
+    /** Whether the link is expired at {@code now} (see {@link LinkExpiry#isExpired}). */
+    public boolean isExpired(Instant now) {
+        return LinkExpiry.isExpired(expiresAt, now);
     }
 
     public Long getId() {

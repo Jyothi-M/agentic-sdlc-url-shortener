@@ -3,19 +3,23 @@
 ## 1. Functional requirements
 
 ### FR-1 Create a short link
-- `POST /api/v1/links` with body `{ "url": "https://..." }`.
+- `POST /api/v1/links` with body `{ "url": "https://...", "expiresAt": "2027-01-01T00:00:00Z" }`
+  (`expiresAt` optional; see FR-6).
 - Validates the URL: required, absolute, scheme `http` or `https`, has a host, max 2048 characters.
 - Rejects URLs whose host is this service's own host (from `app.base-url`, case-insensitive), so a
   short link can never point at another short link and create a redirect loop.
 - Generates a 7-character random base62 short code and persists the mapping. On a short code
   collision it retries with a new code, up to 3 attempts in total, then returns `503`.
-- Returns `201 Created`, a `Location` header, and `{ shortCode, shortUrl, longUrl, createdAt }`.
+- Returns `201 Created`, a `Location` header, and
+  `{ shortCode, shortUrl, longUrl, createdAt, expiresAt, expired }`.
 - Submitting the same long URL again creates a **new, different** short code.
 - Invalid input → `400 Bad Request` (RFC 7807 problem detail).
 
 ### FR-2 Redirect
 - `GET /{shortCode}` → `302 Found` with `Location: <longUrl>` and `Cache-Control: no-store`.
 - Unknown code → `404 Not Found`.
+- Expired link (FR-6) → `410 Gone` ProblemDetail with `Cache-Control: no-store` and no `Location`,
+  for both GET and HEAD. No click is recorded.
 - Every successful redirect records one click event (FR-3).
 
 ### FR-3 Record clicks
@@ -29,18 +33,30 @@
 ### FR-4 Link analytics
 - `GET /api/v1/links/{shortCode}/stats` → total clicks, unique visitors (distinct IP hashes;
   clicks with an unknown IP are not counted), and clicks per **UTC** day, oldest first (days with
-  no clicks are omitted).
+  no clicks are omitted), plus the link's `expiresAt` and `expired` flag. Works for expired links.
 - Stats are eventually consistent: a click may take a moment to appear after its redirect.
 - Unknown code → `404 Not Found`.
 
 ### FR-5 API documentation
 - OpenAPI spec at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
 
+### FR-6 Link expiry
+- `expiresAt` on create is optional: an ISO-8601 date-time **with an offset or `Z`**. Omitted or `null`
+  means the link never expires. Stored in `url_mapping.expires_at` (microsecond precision, UTC).
+- Rejected with `400` (title "Invalid expiry"), creating no link, when it is malformed (no offset,
+  epoch number, garbage), at or before now, or later than now + `app.link-expiry.max-horizon`
+  (default 365 days; exactly the horizon is accepted).
+- A link is **expired when now ≥ `expiresAt`** (inclusive), per the injected `Clock`. One rule is used
+  for redirects (cache hit or DB), click recording and the `expired` flag.
+- Expired links stop redirecting immediately (FR-2), even when cached in Redis. The details
+  (`GET /api/v1/links/{shortCode}`) and stats endpoints still return `200` with `expiresAt` and `expired`.
+- Expiry cannot be changed after creation; expired rows are kept and their codes are not reused.
+
 ## 2. Non-functional requirements
 
 | ID | Requirement |
 |---|---|
-| NFR-1 Performance | Redirect lookups are served from Redis on a cache hit (cache-aside, key `link:<code>`, TTL `app.link-cache.ttl`, default 24 h); only a miss queries Postgres. Unknown codes are never cached. Target p95 < 50 ms in-region. |
+| NFR-1 Performance | Redirect lookups are served from Redis on a cache hit (cache-aside, key `link:v2:<code>`, TTL `app.link-cache.ttl`, default 24 h, capped at the time until the link expires); only a miss queries Postgres. Unknown codes are never cached. Target p95 < 50 ms in-region. |
 | NFR-2 Uniqueness | Short codes are unique, enforced by a DB constraint; collisions retried up to 3 times. |
 | NFR-3 Abuse protection | `POST /api/v1/links` is rate-limited per client IP: token bucket, burst 20, refilled evenly over 1 min (`app.rate-limit.create-links.*`). Over the limit → `429` ProblemDetail with `Retry-After` (seconds until the next token). Allowed requests get `X-RateLimit-Remaining`. Every create attempt counts, including invalid ones. Redirects and stats are never limited. |
 | NFR-4 Privacy | Client IPs stored only as HMAC-SHA256 with a server-side secret. |
@@ -52,9 +68,11 @@
 
 1. **No authentication** — anyone can create links and view stats. Stats are therefore public to
    anyone who knows the short code.
-2. **Links never expire** in this layer. `expires_at` exists in the schema but is always `NULL`.
+2. **Links expire only if the client sets `expiresAt`** (FR-6). There is no default expiry; existing
+   rows (`expires_at` `NULL`) never expire.
 3. **No custom aliases** in this layer.
-4. **Links are immutable** — no update or delete endpoints. This makes caching trivially correct.
+4. **Links are immutable** — no update or delete endpoints, and the expiry is fixed at creation.
+   Cached entries carry `expiresAt`, and expiry is re-checked on every cache hit.
 5. Short codes are **case-sensitive** (`abc1234` ≠ `ABC1234`) — required for base62.
 6. The long URL is stored as submitted (after validation); no normalization or reachability check.
 7. Click recording is **in-process asynchronous** (Spring event + `@Async` listener on a bounded

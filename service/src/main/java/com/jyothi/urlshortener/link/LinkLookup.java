@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
  * Cache-aside lookup of short code → {@link LinkTarget} for the redirect path.
  *
  * <p>A separate bean so that {@code @Cacheable} goes through the Spring proxy. Hits are served from
- * Redis (key {@code link:<shortCode>}); misses query Postgres and cache the result only when the
+ * Redis (key {@code link:v2:<shortCode>}); misses query Postgres and cache the result only when the
  * link exists, so an unknown code is never cached. Redis errors are logged and fall through to
  * Postgres (see {@code common.FallThroughCacheErrorHandler}).
  */

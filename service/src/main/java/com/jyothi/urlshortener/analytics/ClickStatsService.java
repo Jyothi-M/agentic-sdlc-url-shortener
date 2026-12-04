@@ -31,6 +31,8 @@ public class ClickStatsService {
                 link.getShortCode(),
                 repository.countByLinkId(link.getId()),
                 repository.countDistinctIpHashByLinkId(link.getId()),
-                perDay);
+                perDay,
+                link.getExpiresAt(),
+                linkService.isExpired(link));
     }
 }

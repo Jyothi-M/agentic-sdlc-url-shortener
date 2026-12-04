@@ -154,7 +154,7 @@ class LinkApiIT extends IntegrationTestBase {
     }
 
     private ResultActions create(String url) throws Exception {
-        String body = json.writeValueAsString(new CreateLinkRequest(url));
+        String body = json.writeValueAsString(new CreateLinkRequest(url, null));
         return mvc.perform(post("/api/v1/links").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 

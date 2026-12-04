@@ -66,7 +66,7 @@ class RedirectCacheIT extends IntegrationTestBase {
     @Test
     void cacheEntryIsJsonOfTheSmallRecordUnderLinkPrefixWithTtl() throws Exception {
         Link link = newLink();
-        String key = "link:" + link.getShortCode();
+        String key = LinkCacheConfig.KEY_PREFIX + link.getShortCode();
         assertThat(redis.hasKey(key)).isFalse();
 
         redirect(link.getShortCode());
@@ -75,7 +75,9 @@ class RedirectCacheIT extends IntegrationTestBase {
         assertThat(cached.get("id").asLong()).isEqualTo(link.getId());
         assertThat(cached.get("shortCode").asText()).isEqualTo(link.getShortCode());
         assertThat(cached.get("longUrl").asText()).isEqualTo(link.getLongUrl());
-        assertThat(cached.size()).as("only id, shortCode, longUrl; no entity or type metadata").isEqualTo(3);
+        assertThat(cached.get("expiresAt").isNull()).isTrue();
+        assertThat(cached.size()).as("only id, shortCode, longUrl, expiresAt; no entity or type metadata")
+                .isEqualTo(4);
 
         Long ttlSeconds = redis.getExpire(key, TimeUnit.SECONDS);
         assertThat(ttlSeconds).isPositive().isLessThanOrEqualTo(Duration.ofHours(24).toSeconds());
@@ -88,7 +90,7 @@ class RedirectCacheIT extends IntegrationTestBase {
         mvc.perform(get("/{code}", code)).andExpect(status().isNotFound());
         mvc.perform(get("/{code}", code)).andExpect(status().isNotFound());
 
-        assertThat(redis.hasKey("link:" + code)).isFalse();
+        assertThat(redis.hasKey(LinkCacheConfig.KEY_PREFIX + code)).isFalse();
         assertThat(hibernateStats.getQueryExecutionCount()).as("each miss goes to Postgres").isEqualTo(2);
     }
 

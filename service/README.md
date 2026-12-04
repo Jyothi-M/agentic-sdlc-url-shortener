@@ -6,6 +6,7 @@ A URL shortener with click analytics, built with Spring Boot 3.5, Java 21, Postg
 
 - **Shorten:** `POST /api/v1/links` returns a random 7-character code such as `Ab3dE9x`.
 - **Redirect:** `GET /{code}` returns a `302` to the long URL. Lookups are cached in Redis.
+- **Expiry:** links can carry an optional `expiresAt`; once it passes, the redirect returns `410 Gone`.
 - **Analytics:** every redirect records a click (hashed IP, user agent, referrer) in the background. `GET /api/v1/links/{code}/stats` reports totals, unique visitors and clicks per day.
 - **Protection:** link creation is rate-limited per client IP. A Redis outage slows redirects but never breaks them.
 
@@ -88,7 +89,13 @@ curl -i -H 'Content-Type: application/json' \
 # Location: http://localhost:8080/api/v1/links/Ab3dE9x
 # X-RateLimit-Remaining: 19
 # {"shortCode":"Ab3dE9x","shortUrl":"http://localhost:8080/Ab3dE9x",
-#  "longUrl":"https://example.com/some/very/long/path?with=query","createdAt":"2026-12-03T10:15:30Z"}
+#  "longUrl":"https://example.com/some/very/long/path?with=query","createdAt":"2026-12-03T10:15:30Z",
+#  "expiresAt":null,"expired":false}
+
+# Optional expiry (ISO-8601 with offset, within 365 days). After it, GET /Ab3dE9x returns 410 Gone.
+curl -H 'Content-Type: application/json' \
+     -d '{"url":"https://example.com/sale","expiresAt":"2027-01-01T00:00:00Z"}' \
+     http://localhost:8080/api/v1/links
 
 # Follow it -> 302 (curl doesn't follow without -L)
 curl -i http://localhost:8080/Ab3dE9x
@@ -101,7 +108,8 @@ curl http://localhost:8080/api/v1/links/Ab3dE9x
 
 # Click statistics -> 200 (clicks appear within moments of the redirect)
 curl http://localhost:8080/api/v1/links/Ab3dE9x/stats
-# {"shortCode":"Ab3dE9x","totalClicks":1,"uniqueVisitors":1,"clicksPerDay":[{"date":"2026-12-03","clicks":1}]}
+# {"shortCode":"Ab3dE9x","totalClicks":1,"uniqueVisitors":1,"clicksPerDay":[{"date":"2026-12-03","clicks":1}],
+#  "expiresAt":null,"expired":false}
 ```
 
 Errors are [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807) problem details (`application/problem+json`):
@@ -112,6 +120,9 @@ curl -H 'Content-Type: application/json' -d '{"url":"ftp://example.com"}' http:/
 
 curl http://localhost:8080/NoSuch1
 # 404 {"type":"about:blank","title":"Link not found","status":404,"detail":"No link found for short code 'NoSuch1'.","instance":"/NoSuch1"}
+
+# Expired link -> 410 (Cache-Control: no-store, no click recorded)
+# {"type":"about:blank","title":"Link expired","status":410,"detail":"Link 'Ab3dE9x' expired at 2027-01-01T00:00:00Z.","instance":"/Ab3dE9x"}
 
 # 21st create within a minute from one IP -> 429, with header Retry-After: 3
 # {"type":"about:blank","title":"Too Many Requests","status":429,"detail":"Too many links created from this address. Retry after 3 seconds.","instance":"/api/v1/links"}
@@ -137,7 +148,8 @@ named variables below are wired explicitly; the rest use Spring's relaxed bindin
 | `app.base-url` | `APP_BASE_URL` | `http://localhost:8080` | Public base for `shortUrl`. URLs on this host are rejected (no redirect loops). |
 | `app.short-code.length` | `APP_SHORTCODE_LENGTH` | `7` | Base62 characters per generated code (1–32). |
 | `app.short-code.max-attempts` | `APP_SHORTCODE_MAXATTEMPTS` | `3` | Insert attempts on a code collision before `503`. |
-| `app.link-cache.ttl` | `LINK_CACHE_TTL` | `24h` | Redis TTL for `link:<code>` entries. |
+| `app.link-cache.ttl` | `LINK_CACHE_TTL` | `24h` | Redis TTL for `link:v2:<code>` entries (capped at the link's expiry). |
+| `app.link-expiry.max-horizon` | `LINK_EXPIRY_MAX_HORIZON` | `365d` | Latest allowed `expiresAt` is now + this (must be positive). |
 | `app.rate-limit.create-links.capacity` | `APP_RATELIMIT_CREATELINKS_CAPACITY` | `20` | Burst size per client IP for `POST /api/v1/links`. |
 | `app.rate-limit.create-links.refill-period` | `APP_RATELIMIT_CREATELINKS_REFILLPERIOD` | `1m` | `capacity` tokens are refilled evenly over this period. |
 | `app.rate-limit.max-tracked-clients` | `APP_RATELIMIT_MAXTRACKEDCLIENTS` | `100000` | Most client buckets kept in memory (LRU beyond that). |

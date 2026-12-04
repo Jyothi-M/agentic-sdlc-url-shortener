@@ -11,11 +11,16 @@ public record LinkResponse(
         @Schema(description = "Destination URL, as submitted",
                 example = "https://example.com/some/very/long/path?with=query")
         String longUrl,
-        @Schema(description = "Creation time (UTC)", example = "2026-12-03T10:15:30Z") Instant createdAt) {
+        @Schema(description = "Creation time (UTC)", example = "2026-12-03T10:15:30Z") Instant createdAt,
+        @Schema(description = "Expiry (UTC); null = never expires", nullable = true, example = "2027-01-01T00:00:00Z")
+        Instant expiresAt,
+        @Schema(description = "Whether the link has expired (now >= expiresAt); expired links no longer redirect",
+                example = "false")
+        boolean expired) {
 
-    static LinkResponse from(Link link, URI baseUrl) {
+    static LinkResponse from(Link link, URI baseUrl, boolean expired) {
         return new LinkResponse(link.getShortCode(), shortUrl(baseUrl, link.getShortCode()),
-                link.getLongUrl(), link.getCreatedAt());
+                link.getLongUrl(), link.getCreatedAt(), link.getExpiresAt(), expired);
     }
 
     private static String shortUrl(URI baseUrl, String shortCode) {
