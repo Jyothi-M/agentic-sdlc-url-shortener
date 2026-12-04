@@ -28,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  * it happens asynchronously elsewhere and can never fail the redirect. HEAD requests get the same
  * redirect but are not counted.
  *
+ * <p>Expiry is enforced in {@link LinkService#resolve}, before any click is published, so an expired
+ * link answers 410 (with {@code Cache-Control: no-store}) and is never counted.
+ *
  * <p>The client IP is the connection's remote address. Behind a trusted proxy, set
  * {@code server.forward-headers-strategy} so Spring resolves it from {@code X-Forwarded-For}.
  *
@@ -48,7 +51,7 @@ class RedirectController {
 
     @Operation(summary = "Redirect to the long URL (302)",
             description = "Each GET records one click, asynchronously. HEAD gets the same redirect but is not "
-                    + "counted. Never rate-limited. Swagger UI's \"Try it out\" follows the redirect, so use curl "
+                    + "counted. An expired link returns 410 Gone (no-store, not counted). Never rate-limited. Swagger UI's \"Try it out\" follows the redirect, so use curl "
                     + "to see the 302 itself.")
     @ApiResponse(responseCode = "302", description = "Redirect to the long URL",
             headers = {
@@ -62,6 +65,12 @@ class RedirectController {
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class),
                     examples = @ExampleObject(name = "notFound", value = LinkApiExamples.NOT_FOUND)))
+    @ApiResponse(responseCode = "410", description = "The link has expired (now >= expiresAt); no click is recorded",
+            headers = @Header(name = "Cache-Control", description = "Always no-store",
+                    schema = @Schema(type = "string", example = "no-store")),
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(name = "expired", value = LinkApiExamples.EXPIRED)))
     @GetMapping("/{shortCode:[0-9A-Za-z]{1,32}}")
     ResponseEntity<Void> redirect(
             @Parameter(description = "Short code (case-sensitive, letters and digits)",

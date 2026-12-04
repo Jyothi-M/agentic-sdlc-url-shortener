@@ -3,6 +3,7 @@ package com.jyothi.urlshortener.analytics;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -122,7 +123,32 @@ class ClickAnalyticsIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.totalClicks").value(3))
                 .andExpect(jsonPath("$.uniqueVisitors").value(2))
                 .andExpect(jsonPath("$.clicksPerDay[0].date").value(LocalDate.now(ZoneOffset.UTC).toString()))
-                .andExpect(jsonPath("$.clicksPerDay[0].clicks").value(3));
+                .andExpect(jsonPath("$.clicksPerDay[0].clicks").value(3))
+                .andExpect(jsonPath("$.expiresAt").value(nullValue()))
+                .andExpect(jsonPath("$.expired").value(false));
+    }
+
+    @Test
+    void expiredLinkRecordsNoClickAndStatsStillWork() throws Exception {
+        String code = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        Instant expiresAt = Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.MILLIS);
+        Link link = links.saveAndFlush(
+                new Link(code, "https://example.com/" + code, expiresAt.minusSeconds(3600), expiresAt));
+
+        mvc.perform(get("/{code}", code).with(r -> {
+                    r.setRemoteAddr("198.51.100.9");
+                    return r;
+                }))
+                .andExpect(status().isGone());
+        await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(3))
+                .until(() -> clicks.countByLinkId(link.getId()) == 0);
+
+        mvc.perform(get("/api/v1/links/{code}/stats", code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shortCode").value(code))
+                .andExpect(jsonPath("$.totalClicks").value(0))
+                .andExpect(jsonPath("$.expiresAt").value(expiresAt.toString()))
+                .andExpect(jsonPath("$.expired").value(true));
     }
 
     @Test

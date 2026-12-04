@@ -37,18 +37,21 @@ class LinkController {
 
     @Operation(summary = "Create a short link",
             description = "Always creates a new 7-character short code, even for a URL shortened before. "
-                    + "The URL must be absolute http(s), at most 2048 characters, and must not point at this service.")
+                    + "The URL must be absolute http(s), at most 2048 characters, and must not point at this service. "
+                    + "Optional expiresAt (ISO-8601 with offset) must be in the future and within the maximum "
+                    + "horizon (default 365 days); omitted or null means the link never expires.")
     @ApiResponse(responseCode = "201", description = "Link created",
             headers = @Header(name = "Location", description = "URL of the new link's details",
                     schema = @Schema(type = "string", example = "http://localhost:8080/api/v1/links/Ab3dE9x")),
             content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = LinkResponse.class),
                     examples = @ExampleObject(name = "created", value = LinkApiExamples.LINK)))
-    @ApiResponse(responseCode = "400", description = "Invalid URL or request body",
+    @ApiResponse(responseCode = "400", description = "Invalid URL, expiry or request body",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class),
                     examples = {
                             @ExampleObject(name = "invalidUrl", value = LinkApiExamples.INVALID_URL),
+                            @ExampleObject(name = "invalidExpiry", value = LinkApiExamples.INVALID_EXPIRY),
                             @ExampleObject(name = "validationFailed", value = LinkApiExamples.VALIDATION_FAILED)
                     }))
     @ApiResponse(responseCode = "503", description = "No unique short code found after 3 attempts; safe to retry",
@@ -60,15 +63,17 @@ class LinkController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
                     examples = @ExampleObject(name = "create", value = LinkApiExamples.CREATE_REQUEST)))
             @Valid @RequestBody CreateLinkRequest request) {
-        Link link = linkService.create(request.url());
+        Link link = linkService.create(request.url(), request.expiresAt());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{shortCode}")
                 .buildAndExpand(link.getShortCode())
                 .toUri();
-        return ResponseEntity.created(location).body(LinkResponse.from(link, appProperties.baseUrl()));
+        return ResponseEntity.created(location).body(toResponse(link));
     }
 
-    @Operation(summary = "Get a short link's details", description = "Read from the database; never cached.")
+    @Operation(summary = "Get a short link's details",
+            description = "Read from the database; never cached. Expired links are still returned (200), "
+                    + "with expired=true.")
     @ApiResponse(responseCode = "200", description = "The link",
             content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = LinkResponse.class),
@@ -80,6 +85,10 @@ class LinkController {
     @GetMapping("/{shortCode}")
     LinkResponse get(@Parameter(description = "Short code (case-sensitive)", example = LinkApiExamples.SHORT_CODE)
                      @PathVariable String shortCode) {
-        return LinkResponse.from(linkService.getByShortCode(shortCode), appProperties.baseUrl());
+        return toResponse(linkService.getByShortCode(shortCode));
+    }
+
+    private LinkResponse toResponse(Link link) {
+        return LinkResponse.from(link, appProperties.baseUrl(), linkService.isExpired(link));
     }
 }

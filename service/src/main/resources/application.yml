@@ -73,7 +73,9 @@ management:
 app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
   link-cache:
-    ttl: ${LINK_CACHE_TTL:24h}     # Redis TTL for short code -> URL (keys "link:<code>")
+    ttl: ${LINK_CACHE_TTL:24h}     # Redis TTL for short code -> URL (keys "link:v2:<code>"), capped at the link's expiry
+  link-expiry:
+    max-horizon: ${LINK_EXPIRY_MAX_HORIZON:365d}  # latest allowed expiresAt = now + this; must be positive
   short-code:
     length: 7
     max-attempts: 3                # total insert attempts on unique-constraint collision, then 503

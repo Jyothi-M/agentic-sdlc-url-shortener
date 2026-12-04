@@ -62,6 +62,18 @@ class RedisOutageIT extends IntegrationTestBase {
     }
 
     @Test
+    void expiredLinkReturns410FromPostgresNot500() throws Exception {
+        String code = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        Instant expiresAt = Instant.now().minusSeconds(60);
+        links.saveAndFlush(new Link(code, "https://example.com/" + code, expiresAt.minusSeconds(3600), expiresAt));
+
+        mvc.perform(get("/{code}", code))
+                .andExpect(status().isGone())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().doesNotExist("Location"));
+    }
+
+    @Test
     void unknownCodeStillReturns404() throws Exception {
         mvc.perform(get("/{code}", "NotThere1")).andExpect(status().isNotFound());
     }

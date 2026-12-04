@@ -64,7 +64,8 @@ Rules:
 | Auth | **None** for now | Out of scope for Layer 1. Rate limiting is the abuse control. |
 | IP storage | Store **HMAC-SHA256(ip, secret)** hex in `click_event.ip_hash`; **never** the raw IP | Privacy. A plain SHA-256 of an IPv4 address is reversible by brute force (only 2^32 inputs), so a server-side secret (`app.analytics.ip-hash-secret`) is required. Startup fails if the dev default is used outside the `local`/`test` profiles. |
 | Click recording | `link/` publishes a `LinkClickedEvent` (IP already hashed); `analytics/` saves it in an `@Async` `@EventListener` on a bounded executor | Redirect latency is unaffected and a failure (hashing, full queue, DB error) is logged and the click dropped; it never fails the redirect. |
-| Caching | Redis cache-aside on the redirect lookup only (`LinkLookup`, `@Cacheable`). Caches the small `LinkTarget` record (not the JPA entity) as **JSON** under `link:<code>`, TTL `app.link-cache.ttl` (24 h). Misses are never cached. Cache errors are logged and fall through to Postgres (`FallThroughCacheErrorHandler`). | Redirect is the hot path; mappings are immutable today, so caching is safe. JSON is readable and avoids JDK deserialization risks. Redis is optional: an outage slows redirects but never fails them. |
+| Caching | Redis cache-aside on the redirect lookup only (`LinkLookup`, `@Cacheable`). Caches the small `LinkTarget` record (not the JPA entity, includes `expiresAt`) as **JSON** under `link:v2:<code>`, TTL `app.link-cache.ttl` (24 h) capped at the time until expiry (min 1 s). **Bump the key version whenever `LinkTarget` changes.** Misses are never cached. Cache errors are logged and fall through to Postgres (`FallThroughCacheErrorHandler`). | Redirect is the hot path; mappings are immutable, so caching is safe (expiry is re-checked on every hit). JSON is readable and avoids JDK deserialization risks. Redis is optional: an outage slows redirects but never fails them. |
+| Link expiry | Optional absolute `expiresAt` on create (ISO-8601 with offset; omitted/null = never). Expired when **now ≥ `expiresAt`**: one rule in `LinkExpiry.isExpired`, always with the injected `Clock`, used by `LinkService.resolve` (cache hit or DB, before any click is published) and the `expired` flag on details/stats. Redirect → **410** ProblemDetail + `Cache-Control: no-store`, no click; details/stats still 200. 400 if malformed, ≤ now, or > now + `app.link-expiry.max-horizon` (365 d). Fixed at creation. | 410 distinguishes "gone" from "never existed". Re-checking on every cache hit means a cached link stops redirecting at the exact instant. |
 | Health | Readiness = `readinessState` + `db` only; Redis is reported as `DEGRADED` (HTTP 200), never `DOWN` | Losing a cache must not take instances out of rotation. |
 | Rate limiting | Bucket4j token bucket per client IP (`request.getRemoteAddr()`), **only** `POST /api/v1/links`, via `RateLimitInterceptor` registered in `common/WebConfig` (`link/` doesn't know about it). Buckets in a bounded, expiring Caffeine cache (100k clients, 10 min idle). 429 ProblemDetail + `Retry-After`; `X-RateLimit-Remaining` on success. Per instance (Redis `ProxyManager` is the multi-instance option). | Prevents abuse of the write endpoint without needing auth. A bounded map keeps memory flat when many IPs hit the service. |
 | Schema | Flyway only; JPA `ddl-auto: validate` | Schema changes are explicit, reviewable, and versioned. |
@@ -72,10 +73,6 @@ Rules:
 ## Deliberately NOT built yet (reserved for the Layer 2 brownfield demo)
 
 - **Custom aliases** — not implemented. `short_code` is `VARCHAR(32)` so aliases fit without a column change.
-- **Link expiry** — not implemented, but `url_mapping.expires_at` (nullable `TIMESTAMPTZ`) already exists
-  and is currently always `NULL`. When expiry is added: the resolve path must treat expired links as
-  not found/gone, and the Redis cache TTL must not outlive `expires_at` (add `expiresAt` to `LinkTarget`
-  and set a per-entry TTL, or check expiry after reading from the cache).
 
 Do not add these features unless the task explicitly asks for them.
 
