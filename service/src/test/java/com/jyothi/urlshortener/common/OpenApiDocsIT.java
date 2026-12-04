@@ -48,6 +48,7 @@ class OpenApiDocsIT extends IntegrationTestBase {
     @CsvSource({
             "/api/v1/links,                     post, 201, application/json",
             "/api/v1/links,                     post, 400, application/problem+json",
+            "/api/v1/links,                     post, 409, application/problem+json",
             "/api/v1/links,                     post, 429, application/problem+json",
             "/api/v1/links,                     post, 503, application/problem+json",
             "/api/v1/links/{shortCode},         get,  200, application/json",
@@ -76,6 +77,23 @@ class OpenApiDocsIT extends IntegrationTestBase {
         assertThat(post.at("/requestBody/content/application~1json/examples").isEmpty()).isFalse();
         assertThat(post.at("/responses/201/headers").has("X-RateLimit-Remaining")).isTrue();
         assertThat(post.at("/responses/429/headers").has("Retry-After")).isTrue();
+    }
+
+    @Test
+    void createRequestDocumentsOptionalAliasWithRules() {
+        JsonNode schema = spec.at("/components/schemas/CreateLinkRequest");
+        JsonNode alias = schema.path("properties").path("alias");
+        assertThat(alias.isMissingNode()).as("alias property documented").isFalse();
+        assertThat(alias.path("pattern").asText()).isEqualTo("^[0-9A-Za-z](?:[0-9A-Za-z_-]{1,30})[0-9A-Za-z]$");
+        assertThat(alias.path("minLength").asInt()).isEqualTo(3);
+        assertThat(alias.path("maxLength").asInt()).isEqualTo(32);
+        assertThat(alias.path("description").asText()).contains("admin").contains("409");
+        assertThat(schema.path("required").toString()).doesNotContain("alias");
+
+        JsonNode examples = spec.at("/paths/~1api~1v1~1links/post/requestBody/content/application~1json/examples");
+        assertThat(examples.has("createWithAlias")).isTrue();
+        assertThat(response("/api/v1/links", "post", "400").at("/content/application~1problem+json/examples")
+                .has("invalidAlias")).isTrue();
     }
 
     @Test

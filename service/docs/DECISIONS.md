@@ -231,13 +231,41 @@ Tests are skipped inside the image build because the integration tests need Dock
 
 ## 17. Deliberately not built yet
 
-Reserved for the Layer 2 brownfield change:
+Reserved for a later brownfield change (custom aliases are now built; see section 18):
 
-- **Custom aliases:** `short_code VARCHAR(32)` already fits them.
 - **Link expiry:** `url_mapping.expires_at` exists and is always `NULL`. When it's built:
   - Expired links must resolve as not found or gone.
   - The Redis entry must not outlive `expires_at`: add `expiresAt` to `LinkTarget` and use a per-entry TTL or
     check after reading. See also "cache format versioning" below.
+
+## 18. Custom aliases
+
+**Choice:** an optional `alias` on `POST /api/v1/links`, set only at creation and stored as the link's
+`short_code` (existing `VARCHAR(32)` column and `uq_url_mapping_short_code` constraint; no migration).
+
+- **Format:** 3-32 characters, ASCII letters, digits, `-` and `_`, starting and ending with a letter or digit.
+  The redirect route widened from `[0-9A-Za-z]{1,32}` to `[0-9A-Za-z_-]{1,32}`. `.` and `/` stay excluded,
+  so `/swagger-ui.html`, `/v3/api-docs`, `/actuator/**` and `/api/v1/**` can't be shadowed.
+- **Case-sensitive**, like generated codes.
+- **Reserved words** `api, actuator, swagger-ui, swagger, v3, health, error, admin`, compared against the
+  whole alias, case-insensitively with `Locale.ROOT` (so a Turkish default locale can't let `ADMIN` variants through).
+- **Validation in `AliasValidator`** (service layer), not Bean Validation, so every alias error is one
+  `Invalid alias` ProblemDetail with a specific `detail`. Blank or empty is rejected, not treated as omitted.
+- **Taken alias → 409**, detected from the UNIQUE constraint violation (same constraint-name check as
+  generated codes). No check-then-insert, no retry, no fallback. Other integrity violations are rethrown.
+
+| Alternative | Why not |
+|---|---|
+| Case-insensitive aliases (lower-cased) | Inconsistent with case-sensitive generated codes; would need a functional unique index. |
+| Fall back to a random code when taken | The caller asked for a specific name; silently giving another is surprising. |
+| Return the existing link if same URL | Leaks who owns what and makes create non-uniform. |
+| Bean Validation `@Pattern` on the DTO | Reserved-word check still needs code, giving two 400 shapes for one field. |
+| No reserved list (rely on `.`/`/` exclusion) | `/error`, `/api`, `/health` would be confusing or clash with tooling. |
+| Update endpoint to add/change an alias | Breaks immutability, which caching relies on. Out of scope. |
+
+**Limitations:** first come, first served with no ownership (no auth), so attractive names can be squatted,
+slowed only by the per-instance, per-IP rate limit. There is no offensive-word or brand blocklist, so
+deceptive or offensive aliases are possible.
 
 ---
 
@@ -255,4 +283,5 @@ These are known and accepted for Layer 1. Each has a production fix.
 | **In-process async clicks** | Clicks still queued when the JVM crashes or is killed are **lost**. A graceful shutdown drains for up to 10 s. When the 10,000 queue is full, new clicks are dropped (logged). Stats are eventually consistent. | A durable queue (Kafka/SQS) or a transactional outbox, with idempotent consumers. |
 | **Public stats and health details** | No auth: anyone who knows or guesses a short code can read its statistics. `/actuator/health` shows component details (database type, Redis status) to anyone. | Owner tokens or auth on stats (open question 2). `show-details: when-authorized`, and actuator on a separate management port. |
 | **Bot and preview traffic counted** | Link-preview crawlers (chat apps, social networks), scanners and bots that send `GET` are counted as clicks and visitors. `HEAD` is excluded, but most previewers use `GET`. | User-agent filtering of known bots, a separate "bot" flag, and excluding prefetch requests (open question 6). |
+| **Alias squatting and deceptive names** | Any caller can claim any free alias, first come first served; only the per-instance, per-IP rate limit slows bulk claiming. No offensive-word or brand blocklist. | Auth and alias ownership, a stricter alias-specific quota, and a moderated blocklist. |
 | **Other** | No phishing/malware check on destinations (open question 3). Days are UTC only. Click retention is unlimited (open question 7). The client IP depends on `server.forward-headers-strategy` being correct behind a proxy: wrong settings either record the proxy's IP or trust spoofable `X-Forwarded-For` headers. | Safe Browsing checks, per-timezone stats, a retention job, and a documented proxy setup. |

@@ -5,8 +5,31 @@ public final class LinkApiExamples {
 
     public static final String SHORT_CODE = "Ab3dE9x";
 
+    public static final String ALIAS = "spring-sale";
+
     public static final String CREATE_REQUEST = """
             {"url": "https://example.com/some/very/long/path?with=query"}""";
+
+    public static final String CREATE_WITH_ALIAS_REQUEST = """
+            {"url": "https://example.com/sale", "alias": "spring-sale"}""";
+
+    public static final String INVALID_ALIAS = """
+            {
+              "type": "about:blank",
+              "title": "Invalid alias",
+              "status": 400,
+              "detail": "Alias may contain only letters, digits, '-' and '_', and must start and end with a letter or digit.",
+              "instance": "/api/v1/links"
+            }""";
+
+    public static final String ALIAS_TAKEN = """
+            {
+              "type": "about:blank",
+              "title": "Alias already in use",
+              "status": 409,
+              "detail": "Alias 'spring-sale' is already in use.",
+              "instance": "/api/v1/links"
+            }""";
 
     public static final String LINK = """
             {
