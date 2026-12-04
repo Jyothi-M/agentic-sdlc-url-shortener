@@ -54,11 +54,35 @@ app:
     pom-path: service/pom.xml                   # new <dependency> entries here need approval unless declared
   reports:
     dir: ${REPORTS_DIR:runs}                    # Markdown run reports: <dir>/<runId>.md
-  # Until the next PR adds the headless Claude Code agents (claude -p) and the git workspace, both default to
-  # scripted in-memory fakes, so the engine runs end to end with no model, no credentials and no git.
+  # Agents and workspace. The defaults are scripted in-memory fakes (no model, no credentials, no git): that's what
+  # tests use. For real runs set AGENTS_PROVIDER=claude-code and WORKSPACE_PROVIDER=git (see README "Run for real").
   agents:
-    provider: ${AGENTS_PROVIDER:fake}
+    provider: ${AGENTS_PROVIDER:fake}           # fake | claude-code
+    claude:                                     # headless Claude Code (claude -p); no API key, uses the CLI's login
+      binary: ${CLAUDE_BINARY:claude}
+      model: ${CLAUDE_MODEL:}                   # blank = the CLI's default model
+      max-turns: 40
+      profiles:
+        analysis-allowed-tools: [ Read, Grep, Glob ]               # intake, ambiguity, impact, design, release
+        code-allowed-tools: [ Read, Grep, Glob, Edit, Write, "Bash(./mvnw:*)", "Bash(cd service && ./mvnw:*)" ]
+        disallowed-tools: [ "Bash(git push:*)", "Bash(git remote:*)", "Bash(gh:*)", "Bash(curl:*)", "Bash(wget:*)", WebFetch, WebSearch ]
+      extra-args: []
   workspace:
-    provider: ${WORKSPACE_PROVIDER:fake}
+    provider: ${WORKSPACE_PROVIDER:fake}        # fake | git
+    git:
+      binary: git
+      remote: origin                            # the run branch is pushed here; never main
+      author-name: sdlc-orchestrator
+      author-email: sdlc-orchestrator@localhost
+      git-timeout: 2m
+      compile-timeout: 10m                      # builtin:compiles gate: ./mvnw -B -q compile
+      verify-timeout: 20m                       # builtin:mvn-verify: ./mvnw -B verify (Testcontainers: needs Docker)
+      compile-args: [ "-B", "-q", "compile" ]
+      verify-args: [ "-B", "verify" ]
+    github:
+      binary: ${GH_BINARY:gh}                   # authenticated with `gh auth login` or GH_TOKEN (env only)
+      base-branch: main                         # draft PRs target this; merging stays human
+      timeout: 2m
+      run-report-url: ${RUN_REPORT_URL:http://localhost:8081/api/v1/runs/{runId}/report}
   clock:
     fixed-at:                                   # tests only: freeze time at an instant (ISO-8601)

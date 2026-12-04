@@ -646,10 +646,14 @@ public class RunEngine {
             a.inputTokens = r.usage().inputTokens();
             a.outputTokens = r.usage().outputTokens();
             a.promptSha256 = r.usage().promptSha256();
+            a.costUsd = r.usage().costUsd();
+            a.agentDurationMs = r.usage().durationMs();
+            a.numTurns = r.usage().numTurns();
             if (AgentRegistry.isModelAgent(a.agent)) {
                 audit(s, Actors.agent(a.agent), "AGENT_CALL", e, a.attempt, Json.object().put("agent", a.agent)
                         .put("model", a.model).put("promptSha256", a.promptSha256).put("inputTokens", a.inputTokens)
-                        .put("outputTokens", a.outputTokens).put("outcome", r.status().name())
+                        .put("outputTokens", a.outputTokens).put("costUsd", a.costUsd).put("numTurns", a.numTurns)
+                        .put("agentDurationMs", a.agentDurationMs).put("outcome", r.status().name())
                         .put("durationMs", Duration.between(a.startedAt, s.now).toMillis()));
                 s.events.add(new RunEvent(s.id(), RunEvent.Type.AGENT_CALL, a.stageId, r.status().name(),
                         Duration.between(a.startedAt, s.now), a.agent, a.inputTokens + a.outputTokens));

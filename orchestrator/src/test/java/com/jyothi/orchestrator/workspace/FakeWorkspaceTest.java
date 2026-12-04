@@ -25,13 +25,13 @@ class FakeWorkspaceTest {
         String impl = commit("implementation", "v1.1-layer1", "service/src/main/java/A.java", "class A {}\n");
         String tests = commit("tests", impl, "service/src/test/java/ATest.java", "class ATest {}\n");
         String docs = commit("docs", impl, "service/docs/a.md", "# A\n");
-        MergeOutcome merged = ws.merge(run, impl, List.of(tests, docs), "join");
+        MergeOutcome merged = ws.merge(run, "join", 1, "sdlc/test", impl, List.of(tests, docs), "join");
         assertThat(merged.clean()).isTrue();
         assertThat(ws.diff("v1.1-layer1", merged.commit()).changes()).extracting(FileChange::path)
                 .containsExactly("service/docs/a.md", "service/src/main/java/A.java", "service/src/test/java/ATest.java");
 
         String other = commit("docs", impl, "service/src/test/java/ATest.java", "class Other {}\n");
-        MergeOutcome conflict = ws.merge(run, impl, List.of(tests, other), "join");
+        MergeOutcome conflict = ws.merge(run, "join", 1, "sdlc/test", impl, List.of(tests, other), "join");
         assertThat(conflict.clean()).isFalse();
         assertThat(conflict.conflicts()).singleElement().asString().startsWith("service/src/test/java/ATest.java");
     }

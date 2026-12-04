@@ -41,7 +41,8 @@ public class MergeAgent implements Agent {
         }
         String base = changeSets.get(0).content().path("baseCommit").asText();
         List<String> commits = changeSets.stream().map(c -> c.content().path("commit").asText()).toList();
-        MergeOutcome outcome = workspace.merge(context.runId(), base, commits,
+        MergeOutcome outcome = workspace.merge(context.runId(), context.stage().id(), context.generation(),
+                context.branch(), base, commits,
                 "sdlc " + context.runId() + ": join " + changeSets.stream().map(ArtifactRef::label).toList());
         ObjectNode result = Json.object();
         result.put("clean", outcome.clean());

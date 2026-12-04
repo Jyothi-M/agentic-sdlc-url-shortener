@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** In-memory workspace until the git implementation lands ({@code app.workspace.provider=fake}, the default for now). */
+/** In-memory workspace ({@code app.workspace.provider=fake}, the default and what tests use; {@code git} is the real one). */
 @Configuration
 @ConditionalOnProperty(name = "app.workspace.provider", havingValue = "fake", matchIfMissing = true)
 public class FakeWorkspaceConfig {

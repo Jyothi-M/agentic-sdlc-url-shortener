@@ -8,9 +8,10 @@ implementation, tests, docs, policy checks, validation, release. The result is a
 The grading focuses on orchestration, so the engine is explicit and inspectable. Requirement-by-requirement
 mapping: [../REQUIREMENTS.md](../REQUIREMENTS.md). Conventions: [../CLAUDE.md](../CLAUDE.md).
 
-> **Status:** the engine core is implemented (§2–§11, §14–§17) and tested with `FakeAgent` and an in-memory
-> `FakeWorkspace` (`app.agents.provider=fake`, `app.workspace.provider=fake`, the defaults for now). Real headless
-> Claude Code agents (§12) and real git/GitHub (§13) come in the next change.
+> **Status:** implemented end to end. The engine (§2–§11, §14–§17) runs with real headless Claude Code agents
+> (§12, `app.agents.provider=claude-code`) and a real git workspace with draft PRs through `gh`
+> (§13, `app.workspace.provider=git`). The defaults stay `fake` (scripted `FakeAgent`, in-memory `FakeWorkspace`):
+> that's what the engine tests use, and it needs no model, credentials or git.
 
 ## Contents
 
@@ -83,7 +84,7 @@ The workflow lives in YAML ([`workflows/sdlc.yml`](../src/main/resources/workflo
 |---|---|
 | `id` | Unique stage id. |
 | `dependsOn` | Stages that must be `SUCCEEDED` or `SKIPPED` first. More than one makes the stage a **join**. |
-| `agent` | Who executes the stage: an `Agent` bean (`claude-code-analysis`, `claude-code`, `claude-code-conservative`; fakes until the real ones land), a built-in action (`builtin:merge`, `builtin:mvn-verify`, `builtin:policy-scan`), or `none` for pure human checkpoints. |
+| `agent` | Who executes the stage: an `Agent` bean (`claude-code-analysis`, `claude-code`, `claude-code-conservative`: headless Claude Code, or scripted fakes under the same names), a built-in action (`builtin:merge`, `builtin:mvn-verify`, `builtin:policy-scan`), or `none` for pure human checkpoints. |
 | `entryGates` / `exitGates` | Named checks run before the agent and after it returns. A failing gate fails the attempt (§8). |
 | `retry` | `maxAttempts` (including the first) and exponential `backoff` (`initial`, `multiplier`, `max`) with jitter. |
 | `fallbackAgent` | Tried **once** after the primary agent's attempts are exhausted. |
@@ -376,8 +377,8 @@ flowchart TD
   - Per-stage `maxAttempts` with exponential backoff and jitter, plus a run-wide `max-retries` budget.
   - A retry sees the previous attempt's gate findings, e.g. "diff touched `pom.xml`, new dependency not approved".
   - Only `FAILED(retryable)` agent results and soft gate failures are retried.
-- **Fallback:** one extra attempt with `fallbackAgent`. For implementation that's a conservative prompt with a
-  smaller-diff instruction and narrower tools. The switch is recorded as a `FALLBACK` decision.
+- **Fallback:** one extra attempt with `fallbackAgent`. For implementation that's `claude-code-conservative`: the same
+  tools with a "smallest possible diff" prompt. The switch is recorded as a `FALLBACK` decision.
 - **Rollback:**
   - Compensations run **in reverse topological order** over every stage generation with side effects that started:
     close the draft PR and delete the remote branch, then reset or drop the worktrees, then delete the local branch.
@@ -446,26 +447,102 @@ public interface Agent {
 
 | Agent | Used by | How |
 |---|---|---|
-| `FakeAgent` (`app.agents.provider=fake`) | every integration test, and the default until the real agents land | Scripted per stage: succeed, fail N times then succeed, take time, block, ask questions, emit a violating diff, flag high impact. Deterministic, so every control path is testable. |
-| `claude-code-analysis` (next change) | intake, ambiguity-check, impact-analysis, design, release-readiness | Headless `claude -p --output-format json` with read-only tools, asked for one JSON artifact per stage, validated by the exit gate. No Claude API key: it uses Claude Code's own login. |
-| `claude-code` (next change) | implementation, tests, docs | Headless `claude -p` in the stage's worktree with `--output-format json` and an allow-list of tools (read/edit files, `./mvnw` in `service/`, read-only git). No push, no web. Runs under the attempt timeout, and the process tree is killed on cancel. The orchestrator then commits the changes with `runId/stage/attempt` in the message. |
-| `claude-code-conservative` (next change) | implementation fallback | Same runner with a smaller-diff prompt and a narrower tool list. |
+| `FakeAgent` (`app.agents.provider=fake`, the default) | every engine integration test | Scripted per stage: succeed, fail N times then succeed, take time, block, ask questions, emit a violating diff, flag high impact. Deterministic, so every control path is testable. |
+| `claude-code-analysis` | intake, ambiguity-check, impact-analysis, design, release-readiness | `ClaudeCodeAgent`, **analysis profile**: read-only tools (`Read`, `Grep`, `Glob`); no edits, no Bash. Working directory: a read-only checkout of the run's latest code (the merged commit, else the implementation commit, else `v1.1-layer1`). |
+| `claude-code` | implementation, tests, docs | `ClaudeCodeAgent`, **code profile**: `Read`, `Grep`, `Glob`, `Edit`, `Write`, and Bash only as `./mvnw` in `service/`. Working directory: the attempt's fresh worktree (§13). The orchestrator commits the changes with `runId/stage/attempt` in the message. |
+| `claude-code-conservative` | implementation fallback | Same tools as `claude-code`; the prompt adds a "smallest possible diff" section (`prompts/_conservative.md`). |
 | Built-ins | policy-scan, join, validation, PR steps | Deterministic Java/git/Maven actions behind the same interface, so they get the same retries, timeouts and audit. |
+
+### Headless Claude Code (`agent.claude.ClaudeCodeAgent`)
+
+No Claude API and no API key: every model stage runs the Claude Code CLI, which uses its own login.
+
+```text
+claude -p --output-format json --max-turns <n> [--model <m>]
+       --allowedTools <profile tools…> --disallowedTools <deny-list…>      (prompt on stdin, cwd = worktree)
+```
+
+- **Prompt:** `src/main/resources/prompts/<stage>.md`, filled from the `StageContext`: `{{requirement}}`,
+  `{{artifacts}}` (every upstream artifact version, labelled `key vN`), `{{feedback}}` (earlier attempts' failure
+  reasons and gate findings, human rejections, validation failure reports), `{{writeScope}}`. The profile's rules
+  (`_rules-analysis.md` or `_rules-code.md`) are appended. The prompt goes to stdin (never in `ps`), and only its
+  SHA-256 is stored.
+- **Output contract:** every prompt asks for a final fenced ` ```json ` block with the stage's artifacts
+  (`StageOutputs`), e.g. `{"impact-report": {"highImpact": {…}, "rationale": …, "declaredDependencies": […]}}`.
+  The block is parsed and validated (required keys, field types, `groupId:artifactId` dependencies, risk level).
+  Missing or invalid output **fails the attempt with the reasons**, which the retry receives as feedback. Only the
+  schema's keys become artifacts, so an agent can't forge `merge-result` or `pull-request`.
+
+| Stage | Artifacts in the JSON block |
+|---|---|
+| intake | `requirement-spec {summary, acceptanceCriteria[]}` |
+| ambiguity-check | `ambiguity-report {openQuestions[{id, text}]}`: non-empty → `NEEDS_HUMAN` (clarification pause) |
+| impact-analysis | `impact-report {highImpact{schemaMigration, security, newDependency}, rationale, declaredDependencies[]}` |
+| design | `design-doc {markdown}` plus optional `decisions[{summary, rationale}]` (recorded as `DESIGN_CHOICE`) |
+| implementation, tests, docs | `<stage>-report {summary}`; the code itself is the worktree diff, committed by the orchestrator |
+| release-readiness | `release-checklist {items[{text, done}]}`, `risk-summary {risk: low\|medium\|high, summary}` |
+
+- **Timeout and cancellation:** the attempt timeout (the stage's `timeout`, capped by the run's remaining wall-time
+  budget) and any cancellation (stop, re-plan, kill switch) **destroy the whole process tree** (`claude` and every
+  tool it spawned), then the attempt fails or is discarded.
+- **Usage:** duration, model (from `modelUsage`), input tokens (including cache reads and writes), output tokens,
+  `total_cost_usd` and `num_turns` from the JSON output are stored on the attempt and in its `AGENT_CALL` audit
+  event, also for failed attempts.
+- **Isolation:** `ANTHROPIC_API_KEY` and GitHub tokens (`GH_TOKEN`, `GITHUB_TOKEN`, …) are removed from the
+  agent's environment. The deny-list (`git push`, `git remote`, `gh`, `curl`, `wget`, web tools) wins over the
+  allow-list. The agent never commits or pushes.
+- **Config** (`app.agents.claude.*`): `binary`, `model`, `max-turns`, `profiles.{analysis,code}-allowed-tools`,
+  `profiles.disallowed-tools`, `extra-args`.
 
 Agent credentials come from the environment and are **never** included in `StageContext`, artifacts, prompts or audit events.
 
 ## 13. Workspace: git, worktrees, PRs
 
+`workspace.git.GitWorkspace` (`app.workspace.provider=git`) implements `Workspace` with git and `gh`. Every
+outward effect goes through it; `FakeWorkspace` is the in-memory twin tests use.
+
 - **Target:** this repository (`app.target.repo-path`), with runs branching from **`v1.1-layer1`**
   (`app.target.base-ref`). That's Layer 1 in the monorepo layout. `v1.0-layer1` predates the move into `service/`
   and isn't used.
-- **Per run:** a branch `sdlc/<runId>-<slug>`. **Per writing stage and attempt:** a fresh `git worktree` under
-  `app.target.worktree-root`, outside the repo, at that stage's base commit.
-- **Join:** merges the parallel stages' commits into the run branch. **Validation** runs `./mvnw -B verify` in
-  `service/` of the merged worktree, with Testcontainers, just like CI.
-- **Release:** the branch is pushed and a **draft** PR opened against `main`. The description includes the
-  checklist, the risk summary, links to the run report, and the audit head hash.
-- **Compensations:** reset or remove worktrees, delete local and remote branches, close the PR. All idempotent.
+- **Worktrees** live under `app.target.worktree-root/<runId>/`, which must be **outside** the repository (checked at
+  startup); the orchestrator's own checkout is never touched.
+
+| Worktree | Created by | At |
+|---|---|---|
+| `<stage>-g<gen>-a<attempt>` | every attempt of a writing stage (implementation, tests, docs) | the stage's base commit: `v1.1-layer1` for implementation, the implementation commit for tests and docs (so the parallel branches each get their own) |
+| `merge-<stage>-g<gen>` | `builtin:merge` (join) | the **run branch** `sdlc/<runId8>-<slug>`, reset to the implementation commit with `worktree add -B` |
+| `read-<sha>` | analysis agents | a detached, read-only checkout of the run's latest code |
+| `verify-<sha>` | `builtin:mvn-verify`, only if no merge worktree is at the commit | temporary; removed afterwards |
+
+- **Commits:** after a writing agent returns, the orchestrator runs `git add -A && git commit` in the worktree (as
+  `sdlc-orchestrator`, hooks disabled) and pins the commit as `refs/sdlc/<runId>/<stage>-g<gen>-a<attempt>`.
+- **Diffs for policies come from git:** `git diff --raw -M` (change types, renames, symlink modes) plus a
+  zero-context patch (added lines with their new line numbers, deleted-line counts) of `base..HEAD`. So every §11
+  policy, the `policy-scan` and the pre-push check run on the real change set. Applied migrations are listed with
+  `git ls-tree` at `v1.1-layer1`.
+- **`builtin:compiles`:** `./mvnw -B -q compile` in `service/` of the attempt's worktree (`compile-timeout`).
+- **Join (`builtin:merge`):** merges the parallel stages' commits into the run branch in the fixed `dependsOn` order
+  (tests, then docs) with `git merge --no-ff`. A conflict aborts the merge and fails the join with the conflicting
+  paths.
+- **Validation (`builtin:mvn-verify`):** `./mvnw -B verify` in `service/` of the merged worktree, with Testcontainers
+  (needs Docker), under `verify-timeout`; the process tree is killed on timeout or cancel. The `[ERROR]` lines (or the
+  log's tail) become the `validation-report` failures, which the re-plan feeds back to implementation.
+- **Release (`builtin:open-draft-pr`):** after the pre-push policy check, the **orchestrator** pushes the merged
+  commit to the run branch (`git push --force <remote> <sha>:refs/heads/<branch>`; the branch is the run's alone and
+  re-plans rewrite it) and opens a **draft** PR to `main` with `gh pr create --draft`, or reuses the open one for the
+  branch. Title: the requirement's first line. Body: requirement, release checklist, risk summary and high-impact
+  flags, a lineage table (artifact versions, producers, hashes), the base and head commits, a link to the run report
+  (`app.workspace.github.run-report-url`), and the audit head hash. Agents never push. Branch names outside
+  `app.target.branch-prefix` (and `main`) are refused.
+- **Final approval** runs `gh pr ready`. Nothing merges; that stays human.
+- **Compensations** (idempotent; found by name, so a repeat is a no-op):
+  - `reset-worktree` / `drop-worktree`: remove the generation's attempt worktrees and pinned refs; for the join,
+    its merge worktree and the local run branch.
+  - `close-pr-and-delete-branch`: `gh pr close` every open PR of the run's branches, delete the remote branches
+    (`git push --delete`), then the local ones.
+- **Config** (`app.workspace.git.*`, `app.workspace.github.*`): git binary, remote, author, git/compile/verify
+  timeouts and Maven arguments; `gh` binary, PR base branch, `gh` timeout, run-report URL. `gh` authenticates with
+  its own login or `GH_TOKEN` from the environment.
 
 ## 14. Audit trail
 
@@ -538,8 +615,22 @@ The dashboard and the CLI are both plain clients of the API: neither has a back 
 binds to the versions recorded when the checkpoint opened and is `409` if any has been superseded.
 
 Errors are RFC 7807 `ProblemDetail`. Every `POST` takes the actor from the `X-Actor` header (§10). The **CLI**
-(`orchestrator/scripts/sdlc`, bash + curl) maps one command to each call: `start`, `status`, `approve`,
-`reject --feedback … [--abort]`, `answer`, `stop`, `audit [--verify]` and `metrics`.
+(`orchestrator/scripts/sdlc`, bash + curl, jq only for pretty-printing) maps one command to each call and sends
+`X-Actor: $USER` (override with `SDLC_ACTOR`; the URL with `SDLC_URL`):
+
+```bash
+scripts/sdlc start "Links should be able to expire"
+scripts/sdlc status <runId>                              # or no id: all runs
+scripts/sdlc answer <runId> q1="410 Gone"                # clarifications
+scripts/sdlc approve <runId> design-approval --comment "ok"
+scripts/sdlc reject <runId> final-approval --feedback "use a nullable column" [--abort]
+scripts/sdlc stop <runId> [--reason …]
+scripts/sdlc audit <runId> [--verify]
+scripts/sdlc metrics [--since 7d]
+scripts/sdlc report <runId>
+```
+
+A `4xx`/`5xx` prints the `ProblemDetail` to stderr and exits 1.
 
 **Response fields the dashboard reads.** Field names follow §14, §15 and §17 in camelCase:
 - **Run** (`GET …/runs/{id}`): `id`, `requirement`, `state`, `workflowName`, `workflowVersion`, `baseRef`, `branch`,
@@ -603,7 +694,8 @@ a temp file and atomically renamed. It contains:
 
 ## 17. Data model
 
-The schema is `V1__engine_schema.sql`:
+The schema is `V1__engine_schema.sql`, plus `V2__attempt_usage_cost.sql` (cost, duration and turns of each Claude
+Code call):
 
 ```mermaid
 erDiagram
@@ -650,6 +742,12 @@ erDiagram
         bool fallback
         text outcome
         text failure_reason
+        text model
+        bigint input_tokens
+        bigint output_tokens
+        float cost_usd
+        bigint agent_duration_ms
+        int num_turns
         timestamptz started_at
         timestamptz finished_at
     }
@@ -749,8 +847,18 @@ listen, so the dependency graph has no cycles.
 | restart mid-run | resume from persisted state |
 | metrics summary | success rate, MTTR, latencies from known scenarios |
 
-- **End-to-end (manual, recorded in a committed example report):** a real requirement against `service/`, with
-  Claude agents, ending in a draft PR.
+- **Real implementations, deterministically (no real Claude, no network):**
+
+| Test | Proves |
+|---|---|
+| `ClaudeCodeAgentTest` (stub `claude` script) | command line and per-profile tools, prompt on stdin with context and feedback, JSON parsing and schema validation, clear failure reasons for missing/invalid output, usage and cost recorded, clarification pause, timeout and cancellation kill the whole process tree |
+| `GitWorkspaceIT` (temp repo, local bare remote, stub `mvnw` and `gh`) | worktrees from the tag outside the repo, parallel worktrees + ordered merge on the run branch, conflict detected, diffs from git (line numbers, renames, deletions, symlinks), compile/verify with captured failures, one draft PR (idempotent), `gh pr ready`, refusal of non-run branches, idempotent rollback (PR closed, branches and worktrees gone) |
+| `GitDiffPoliciesIT` | every §11 policy on a real git diff |
+| `RealAgentsEndToEndIT` | Spring context with `claude-code` + `git`: requirement → draft PR on the bare remote with only `service/**` changed, then ready for review; reject-abort closes the PR and deletes the branch |
+| `SdlcCliTest` | every CLI command against a stub HTTP server |
+
+- **End-to-end with real Claude Code (manual):** a real requirement against `service/`, ending in a draft PR; see
+  the README's "Run for real".
 
 ## 20. Design decisions and alternatives
 

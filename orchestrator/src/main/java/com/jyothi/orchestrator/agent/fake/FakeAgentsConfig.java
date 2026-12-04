@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Registers fake agents under the names {@code sdlc.yml} uses ({@code app.agents.provider=fake}, the default until
- * the headless Claude Code agents land). Lets the whole engine run end to end with no model and no credentials.
+ * Registers fake agents under the names {@code sdlc.yml} uses ({@code app.agents.provider=fake}, the default and what
+ * tests use; {@code claude-code} selects the headless Claude Code agents). Lets the whole engine run end to end with no model and no credentials.
  */
 @Configuration
 @ConditionalOnProperty(name = "app.agents.provider", havingValue = "fake", matchIfMissing = true)
