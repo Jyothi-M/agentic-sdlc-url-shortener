@@ -167,7 +167,8 @@ public class FakeWorkspace implements Workspace {
     }
 
     @Override
-    public synchronized MergeOutcome merge(UUID runId, String base, List<String> toMerge, String message) {
+    public synchronized MergeOutcome merge(UUID runId, String stageId, int generation, String branch, String base,
+                                           List<String> toMerge, String message) {
         Map<String, String> baseFiles = commit(base).files();
         Map<String, String> result = new TreeMap<>(baseFiles);
         Map<String, String> changedBy = new HashMap<>();

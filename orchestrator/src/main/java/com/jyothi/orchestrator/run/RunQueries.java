@@ -86,7 +86,8 @@ public class RunQueries {
             stages.add(new StageView(e.stageId, def.dependsOn(), e.state, e.generation, e.notBefore, agent, own.size(),
                     started, finished, duration, own.stream().map(a -> new AttemptView(a.attempt, a.agent, a.fallback,
                             a.outcome, a.failureReason, a.startedAt, a.finishedAt,
-                            a.findings == null ? null : Json.parse(a.findings))).toList()));
+                            a.findings == null ? null : Json.parse(a.findings), a.model, a.inputTokens, a.outputTokens,
+                            a.costUsd, a.agentDurationMs, a.numTurns)).toList()));
             if (e.state == StageState.AWAITING_APPROVAL) {
                 checkpoints.add(checkpoint(e, def));
             }

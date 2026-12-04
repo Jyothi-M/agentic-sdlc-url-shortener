@@ -7,7 +7,7 @@ A take-home assignment in two layers, kept in one repository:
 | Layer | Directory | What it is | Status |
 |---|---|---|---|
 | **1** | [`service/`](service/) | A URL shortener with click analytics (Spring Boot 3.5, Java 21, PostgreSQL, Redis). It's a small, conventional, well-tested codebase built to be changed by an agent. | Done |
-| **2** | [`orchestrator/`](orchestrator/) | An agentic SDLC orchestrator that makes **brownfield changes** to `service/`, such as adding custom aliases or link expiry. It drives a requirement through a DAG of SDLC stages, with human approvals, and ends in a draft pull request. | Engine core (fake agents) |
+| **2** | [`orchestrator/`](orchestrator/) | An agentic SDLC orchestrator that makes **brownfield changes** to `service/`, such as adding custom aliases or link expiry. It drives a requirement through a DAG of SDLC stages, with human approvals, and ends in a draft pull request. | Implemented: headless Claude Code agents, git worktrees, draft PRs |
 
 ## Repository layout
 
@@ -51,7 +51,8 @@ scripts/smoke-test.sh            # in another terminal
 
 ## Layer 2: the orchestrator
 
-The engine core runs with fake agents; real headless Claude Code agents come next. It takes a plain-English requirement, runs it
+Every model stage runs headless Claude Code (`claude -p`, no API key); the orchestrator works in git worktrees and
+opens draft PRs with `gh` (how to run it for real: [orchestrator/README.md](orchestrator/README.md)). It takes a plain-English requirement, runs it
 through intake, ambiguity check, impact analysis, design, implementation, parallel tests/docs/policy scan,
 validation and release readiness, and opens a **draft** PR from the baseline tag `v1.1-layer1`. Humans approve
 high-impact designs and the final result; merging stays human. Agents it runs may modify only `service/**`

@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# sdlc: command-line client for the SDLC orchestrator's REST API (docs/ARCHITECTURE.md §16).
+# One command per API call; the CLI has no back door into the engine. Needs bash and curl; uses jq to
+# pretty-print when it is installed.
+#
+#   SDLC_URL    orchestrator base URL (default http://localhost:8081)
+#   SDLC_ACTOR  who you are, sent as X-Actor on every POST (default $USER)
+set -euo pipefail
+
+SDLC_URL="${SDLC_URL:-http://localhost:8081}"
+ACTOR="${SDLC_ACTOR:-${USER:-unknown}}"
+API="${SDLC_URL%/}/api/v1"
+
+usage() {
+  cat <<'USAGE'
+usage: sdlc <command> [args]
+
+  start <requirement>                          start a run
+  status [<runId>]                             one run (stages, checkpoint, budgets), or all runs
+  approve <runId> <stageId> [--comment <text>] approve a checkpoint (design-approval, policy-scan, final-approval)
+  reject <runId> <stageId> --feedback <text> [--abort]
+                                               reject: re-plan with the feedback, or --abort (rollback)
+  answer <runId> <questionId>=<answer>...      answer clarification questions (e.g. q1="410 Gone")
+  stop <runId> [--reason <text>]               safe-stop a run (cancel agents, rollback, HALTED)
+  audit <runId> [--verify]                     the audit trail, or verify its hash chain
+  metrics [--since 24h|7d|30d|90d]             metrics summary
+  report <runId>                               the Markdown run report
+
+environment: SDLC_URL (default http://localhost:8081), SDLC_ACTOR (default $USER)
+USAGE
+}
+
+die() { echo "sdlc: $*" >&2; exit 2; }
+
+# JSON string literal for arbitrary text, without jq.
+json_str() {
+  local s=$1 out="" c i code
+  for (( i = 0; i < ${#s}; i++ )); do
+    c=${s:i:1}
+    case "$c" in
+      '"') out+='\"' ;;
+      '\') out+='\\' ;;
+      $'\n') out+='\n' ;;
+      $'\r') out+='\r' ;;
+      $'\t') out+='\t' ;;
+      *)
+        printf -v code '%d' "'$c" 2>/dev/null || code=32
+        if (( code >= 0 && code < 32 )); then printf -v c '\\u%04x' "$code"; fi
+        out+=$c ;;
+    esac
+  done
+  printf '"%s"' "$out"
+}
+
+pretty() {
+  if command -v jq >/dev/null 2>&1; then jq . 2>/dev/null || cat; else cat; fi
+}
+
+# request <METHOD> <path> [json-body]; prints the body; exits 1 on HTTP >= 400 (ProblemDetail on stderr).
+request() {
+  local method=$1 path=$2 body=${3-} tmp status
+  tmp=$(mktemp)
+  local args=(-sS -o "$tmp" -w '%{http_code}' -X "$method" -H 'Accept: application/json, application/problem+json, text/markdown')
+  if [[ $method == POST ]]; then
+    [[ -n $body ]] || body='{}'
+    args+=(-H "X-Actor: $ACTOR" -H 'Content-Type: application/json' --data-binary "$body")
+  fi
+  if ! status=$(curl "${args[@]}" "$API$path"); then
+    rm -f "$tmp"; echo "sdlc: cannot reach $SDLC_URL" >&2; exit 1
+  fi
+  if (( status >= 400 )); then
+    echo "sdlc: HTTP $status" >&2
+    pretty < "$tmp" >&2
+    rm -f "$tmp"
+    exit 1
+  fi
+  if [[ -s $tmp ]]; then
+    if [[ $path == */report ]]; then cat "$tmp"; else pretty < "$tmp"; fi
+  fi
+  rm -f "$tmp"
+}
+
+need() { (( $1 >= $2 )) || { usage >&2; exit 2; }; }
+
+cmd=${1-}
+[[ -n $cmd ]] || { usage >&2; exit 2; }
+shift
+
+case "$cmd" in
+  start)
+    need $# 1
+    request POST /runs "{\"requirement\":$(json_str "$*")}" ;;
+  status)
+    if (( $# == 0 )); then request GET /runs; else request GET "/runs/$1"; fi ;;
+  approve)
+    need $# 2
+    run=$1 stage=$2 comment=""
+    shift 2
+    while (( $# )); do
+      case "$1" in
+        --comment) [[ $# -ge 2 ]] || die "--comment needs a value"; comment=$2; shift 2 ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    request POST "/runs/$run/stages/$stage/approve" "{\"comment\":$(json_str "$comment")}" ;;
+  reject)
+    need $# 2
+    run=$1 stage=$2 feedback="" mode=replan
+    shift 2
+    while (( $# )); do
+      case "$1" in
+        --feedback) [[ $# -ge 2 ]] || die "--feedback needs a value"; feedback=$2; shift 2 ;;
+        --abort) mode=abort; shift ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    [[ -n $feedback ]] || die "reject needs --feedback <text>"
+    request POST "/runs/$run/stages/$stage/reject" "{\"feedback\":$(json_str "$feedback"),\"mode\":\"$mode\"}" ;;
+  answer)
+    need $# 2
+    run=$1
+    shift
+    answers=""
+    for pair in "$@"; do
+      [[ $pair == *=* ]] || die "answers look like <questionId>=<text>, got '$pair'"
+      [[ -z $answers ]] || answers+=","
+      answers+="$(json_str "${pair%%=*}"):$(json_str "${pair#*=}")"
+    done
+    request POST "/runs/$run/clarifications" "{\"answers\":{$answers}}" ;;
+  stop)
+    need $# 1
+    run=$1 reason="stopped from the CLI"
+    shift
+    while (( $# )); do
+      case "$1" in
+        --reason) [[ $# -ge 2 ]] || die "--reason needs a value"; reason=$2; shift 2 ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    request POST "/runs/$run/stop" "{\"reason\":$(json_str "$reason")}" ;;
+  audit)
+    need $# 1
+    if [[ ${2-} == --verify ]]; then request GET "/runs/$1/audit/verify"; else request GET "/runs/$1/audit"; fi ;;
+  metrics)
+    since=""
+    if [[ ${1-} == --since ]]; then [[ $# -ge 2 ]] || die "--since needs a value"; since="?since=$2"; fi
+    request GET "/metrics/summary$since" ;;
+  report)
+    need $# 1
+    request GET "/runs/$1/report" ;;
+  -h|--help|help)
+    usage ;;
+  *)
+    usage >&2; exit 2 ;;
+esac

@@ -44,6 +44,9 @@ class StageAttempt {
     long inputTokens;
     long outputTokens;
     String promptSha256;
+    Double costUsd;
+    long agentDurationMs;
+    int numTurns;
     Instant startedAt;
     Instant finishedAt;
 

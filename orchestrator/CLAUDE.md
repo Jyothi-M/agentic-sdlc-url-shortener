@@ -30,9 +30,10 @@ Read first:
 - `REQUIREMENTS.md`: each assignment requirement and how it's met.
 - `src/main/resources/workflows/sdlc.yml`: the DAG.
 
-**Status:** engine core implemented (workflow, scheduler, failure handling, safe-stop, re-plan, gates/policies,
-approvals, audit, metrics, report, API) with `FakeAgent` and `FakeWorkspace`. Real headless Claude Code agents
-and real git/GitHub come next.
+**Status:** implemented: engine (workflow, scheduler, failure handling, safe-stop, re-plan, gates/policies,
+approvals, audit, metrics, report, API), headless Claude Code agents (`agent/claude/`, prompts in
+`src/main/resources/prompts/`), the git workspace with draft PRs via `gh` (`workspace/git/`), and the CLI
+(`scripts/sdlc`). `FakeAgent`/`FakeWorkspace` stay the defaults and what engine tests use.
 
 ## Tech stack
 
@@ -43,7 +44,8 @@ and real git/GitHub come next.
 - springdoc-openapi for API docs
 - **Testcontainers** for integration tests (real Postgres; no H2)
 - Agents: **headless Claude Code (`claude -p`) for every model stage**, no Claude API and no API-key dependency;
-  `FakeAgent`/`FakeWorkspace` selected by `app.agents.provider` / `app.workspace.provider` (`fake` for now)
+  real or fake selected by `app.agents.provider` (`fake` | `claude-code`) / `app.workspace.provider` (`fake` | `git`);
+  `fake` is the default
 
 ## Commands
 
@@ -106,7 +108,8 @@ Rules:
 - **Never edit an applied Flyway migration.** Add a new `V<n>__description.sql` in `src/main/resources/db/migration/`.
 - **Every engine behaviour gets a test.** Use unit tests for transition tables, validation, policies and hashing.
   Use Testcontainers ITs that drive whole runs with **scripted fake agents** against a throwaway git repo.
-  Never call real Claude Code or GitHub in tests.
+  Never call real Claude Code or GitHub in tests: test the real implementations against stub executables
+  (`claude`, `mvnw`, `gh`) and a temp repo with a local bare remote (`testsupport/GitFixture`).
 - **Time:** use the injected `Clock` for all time (backoff, budgets, timeouts, metrics). Don't sleep in tests;
   advance a test clock or use Awaitility.
 - **Configuration:** goes under `app.*` in `application.yml`, bound to `@ConfigurationProperties` records.

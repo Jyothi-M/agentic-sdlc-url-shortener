@@ -1,5 +1,6 @@
 package com.jyothi.orchestrator.workspace;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -44,8 +45,28 @@ public interface Workspace {
     /** Compiles the module in the worktree (the {@code builtin:compiles} gate). */
     CommandResult compile(WorkspaceHandle handle);
 
-    /** Merges {@code commits} onto {@code baseRef} in the given order. */
-    MergeOutcome merge(UUID runId, String baseRef, List<String> commits, String message);
+    /**
+     * The attempt's worktree on disk, for agents that run tools in it (headless Claude Code). Empty for in-memory
+     * workspaces.
+     */
+    default Optional<Path> directory(WorkspaceHandle handle) {
+        return Optional.empty();
+    }
+
+    /**
+     * A read-only checkout of {@code ref} for a run, used as the working directory of analysis agents (which never
+     * write). Empty for in-memory workspaces.
+     */
+    default Optional<Path> checkout(UUID runId, String ref) {
+        return Optional.empty();
+    }
+
+    /**
+     * Merges {@code commits} onto {@code baseRef} in the given order, on the run branch {@code branch}, in a worktree
+     * owned by {@code stageId}/{@code generation} (so that stage's compensation can remove it).
+     */
+    MergeOutcome merge(UUID runId, String stageId, int generation, String branch, String baseRef, List<String> commits,
+                       String message);
 
     /** {@code ./mvnw -B verify} in the module directory at {@code ref}. */
     CommandResult verify(UUID runId, String ref);

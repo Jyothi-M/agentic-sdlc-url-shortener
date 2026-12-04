@@ -54,7 +54,9 @@ public final class RunViews {
             List<AttemptView> attempts) {}
 
     public record AttemptView(int attempt, String agent, boolean fallback, AttemptOutcome outcome, String failureReason,
-                              Instant startedAt, Instant finishedAt, JsonNode findings) {}
+                              Instant startedAt, Instant finishedAt, JsonNode findings, String model,
+                              long inputTokens, long outputTokens, Double costUsd, long agentDurationMs,
+                              int numTurns) {}
 
     public record CheckpointView(
             AwaitingKind type,
