@@ -94,7 +94,10 @@ public final class GitFixture {
         executable(gh, ghStub());
     }
 
-    /** A stub {@code gh} with one PR of state on disk. Supports {@code pr list|create|view|ready|close}. */
+    /**
+     * A stub {@code gh} with one PR of state on disk. Supports {@code pr list|create|view|ready|close}. Like real
+     * {@code gh} 2.106+, it prints a hint on stderr for every call, so tests catch parsers that read stderr.
+     */
     private String ghStub() {
         Path state = dir.resolve("gh-state");
         return """
@@ -105,6 +108,8 @@ public final class GitFixture {
                 echo "$*" >> "$LOG"
                 head=""; prev=""
                 for a in "$@"; do [ "$prev" = "--head" ] && head="$a"; prev="$a"; done
+                # like real gh >= 2.106: a hint on stderr for PR commands; callers must parse stdout only
+                echo "hint: if you need to wait for this pull request to be reviewed, use gh event listen" >&2
                 pr_json() { echo "{\\"number\\":7,\\"url\\":\\"https://github.example/o/r/pull/7\\",\\"isDraft\\":$(cat "$STATE/draft"),\\"headRefName\\":\\"$(cat "$STATE/head")\\",\\"state\\":\\"OPEN\\"}"; }
                 case "$1 $2" in
                   "pr list")

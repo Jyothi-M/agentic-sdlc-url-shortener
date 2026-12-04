@@ -181,7 +181,7 @@ public class GitWorkspace implements Workspace {
     @Override
     public Optional<String> readFile(String ref, String path) {
         Processes.Result r = run(repo, gitCommand("show", ref + ":" + path), git.gitTimeout());
-        return r.ok() ? Optional.of(r.output()) : Optional.empty();
+        return r.ok() ? Optional.of(r.stdout()) : Optional.empty();
     }
 
     @Override
@@ -594,7 +594,7 @@ public class GitWorkspace implements Workspace {
             return false;
         }
         Processes.Result r = run(dir, gitCommand("rev-parse", "HEAD"), git.gitTimeout());
-        return r.ok() && r.output().strip().equals(sha);
+        return r.ok() && r.stdout().strip().equals(sha);
     }
 
     private Optional<Path> mergeWorktreeAt(UUID runId, String sha) {
@@ -609,7 +609,7 @@ public class GitWorkspace implements Workspace {
             return Optional.empty();
         }
         Processes.Result r = run(worktree, gitCommand("symbolic-ref", "--quiet", "--short", "HEAD"), git.gitTimeout());
-        return r.ok() ? Optional.of(r.output().strip()) : Optional.empty();
+        return r.ok() ? Optional.of(r.stdout().strip()) : Optional.empty();
     }
 
     /** Removes any worktree that has {@code branch} checked out, so the branch can be reset or deleted. */
@@ -707,14 +707,14 @@ public class GitWorkspace implements Workspace {
         return cmd;
     }
 
-    /** Runs git and returns stdout+stderr; throws with the command's tail on failure. */
+    /** Runs git and returns its stdout (callers parse it); throws with the stdout+stderr tail on failure. */
     String git(Path cwd, String... args) {
         Processes.Result r = run(cwd, gitCommand(args), git.gitTimeout());
         if (!r.ok()) {
             throw new GitException("git " + String.join(" ", args) + " failed (exit " + r.exitCode()
                     + (r.timedOut() ? ", timed out" : "") + "): " + r.tail(5));
         }
-        return r.output();
+        return r.stdout();
     }
 
     private String gh(List<String> args, String stdin) {
@@ -732,7 +732,7 @@ public class GitWorkspace implements Workspace {
             throw new GitException("gh " + String.join(" ", args.subList(0, Math.min(2, args.size()))) + " failed (exit "
                     + r.exitCode() + (r.timedOut() ? ", timed out" : "") + "): " + r.tail(5));
         }
-        return r.output();
+        return r.stdout(); // gh prints hints and notices on stderr; only stdout is data
     }
 
     private Processes.Result run(Path cwd, List<String> command, Duration timeout) {

@@ -90,7 +90,7 @@ public class ClaudeCodeAgent implements Agent {
                     new Usage(defaultModel(), 0, 0, promptSha, null, durationMs, 0));
         }
 
-        Optional<JsonNode> result = resultJson(run.output());
+        Optional<JsonNode> result = resultJson(run.stdout());
         if (result.isEmpty()) {
             return failed("Claude Code produced no JSON result (exit " + run.exitCode() + "): "
                     + abbreviate(run.tail(5)), new Usage(defaultModel(), 0, 0, promptSha, null, durationMs, 0));

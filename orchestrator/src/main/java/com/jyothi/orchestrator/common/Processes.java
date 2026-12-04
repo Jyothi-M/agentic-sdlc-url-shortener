@@ -14,7 +14,9 @@ import java.util.function.Consumer;
 /**
  * Runs external commands (git, gh, {@code ./mvnw}, {@code claude}) with a timeout. On timeout or when the calling
  * thread is interrupted the <em>whole process tree</em> is destroyed, so no orphaned build or agent keeps running.
- * Output (stdout and stderr merged) goes to a temp file, never through a pipe, so a chatty child can't block.
+ * stdout and stderr each go to a temp file, never through a pipe, so a chatty child can't block. They are kept apart
+ * so callers that parse a command's output (JSON from {@code gh … --json}, git plumbing) read {@link Result#stdout()}
+ * only: a tool printing a hint or warning on stderr must not corrupt the data.
  */
 public final class Processes {
 
@@ -25,9 +27,10 @@ public final class Processes {
 
     /**
      * @param exitCode -1 when the process was killed on timeout
-     * @param output   stdout and stderr, merged
+     * @param output   stdout followed by stderr, for diagnostics and error messages (not for parsing)
+     * @param stdout   standard output only: what callers parse
      */
-    public record Result(int exitCode, String output, boolean timedOut, Duration duration) {
+    public record Result(int exitCode, String output, String stdout, boolean timedOut, Duration duration) {
 
         public boolean ok() {
             return exitCode == 0 && !timedOut;
@@ -58,8 +61,10 @@ public final class Processes {
     public static Result run(List<String> command, Path cwd, Consumer<Map<String, String>> env, String stdin,
                              Duration timeout) throws InterruptedException {
         Path out;
+        Path err;
         try {
-            out = Files.createTempFile("sdlc-proc-", ".log");
+            out = Files.createTempFile("sdlc-proc-", ".out");
+            err = Files.createTempFile("sdlc-proc-", ".err");
         } catch (IOException e) {
             throw new StartException("cannot create a temp file for process output", e);
         }
@@ -67,7 +72,7 @@ public final class Processes {
         Process process;
         try {
             ProcessBuilder builder = new ProcessBuilder(command).directory(cwd == null ? null : cwd.toFile())
-                    .redirectErrorStream(true).redirectOutput(out.toFile());
+                    .redirectOutput(out.toFile()).redirectError(err.toFile());
             if (stdin == null) {
                 builder.redirectInput(ProcessBuilder.Redirect.from(nullDevice()));
             }
@@ -77,6 +82,7 @@ public final class Processes {
             process = builder.start();
         } catch (IOException e) {
             delete(out);
+            delete(err);
             throw new StartException("cannot start " + command.get(0) + ": " + e.getMessage(), e);
         }
         try {
@@ -92,12 +98,17 @@ public final class Processes {
                 destroyTree(process);
             }
             Duration took = Duration.ofNanos(System.nanoTime() - started);
-            return new Result(finished ? process.exitValue() : -1, read(out), !finished, took);
+            String stdout = read(out);
+            String stderr = read(err);
+            String combined = stderr.isEmpty() ? stdout
+                    : stdout.isEmpty() || stdout.endsWith("\n") ? stdout + stderr : stdout + "\n" + stderr;
+            return new Result(finished ? process.exitValue() : -1, combined, stdout, !finished, took);
         } catch (InterruptedException e) {
             destroyTree(process);
             throw e;
         } finally {
             delete(out);
+            delete(err);
         }
     }
 
