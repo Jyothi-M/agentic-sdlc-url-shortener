@@ -234,7 +234,7 @@ class ClaudeCodeAgentTest {
         assertThat(ambiguity)
                 .contains("Links should be able to expire", "Scope: the requirement against the spec",
                         "intake's *interpretation* of the requirement", "any `inferred` entry that changes what gets built",
-                        "\"basis\": \"inferred\"")
+                        "\"basis\" : \"inferred\"")
                 .doesNotContain("{{");
         assertThat(ambiguity.indexOf("Scope: the requirement against the spec"))
                 .isLessThan(ambiguity.indexOf("Behaviour: inside that scope"));
