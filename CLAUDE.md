@@ -61,7 +61,7 @@ Rules:
 | Click recording | `link/` publishes a `LinkClickedEvent` (IP already hashed); `analytics/` saves it in an `@Async` `@EventListener` on a bounded executor | Redirect latency is unaffected and a failure (hashing, full queue, DB error) is logged and the click dropped; it never fails the redirect. |
 | Caching | Redis cache-aside on the redirect lookup only (`LinkLookup`, `@Cacheable`). Caches the small `LinkTarget` record (not the JPA entity) as **JSON** under `link:<code>`, TTL `app.link-cache.ttl` (24 h). Misses are never cached. Cache errors are logged and fall through to Postgres (`FallThroughCacheErrorHandler`). | Redirect is the hot path; mappings are immutable today, so caching is safe. JSON is readable and avoids JDK deserialization risks. Redis is optional: an outage slows redirects but never fails them. |
 | Health | Readiness = `readinessState` + `db` only; Redis is reported as `DEGRADED` (HTTP 200), never `DOWN` | Losing a cache must not take instances out of rotation. |
-| Rate limiting | Bucket4j token bucket, per client IP, on link creation | Prevents abuse of the write endpoint without needing auth. |
+| Rate limiting | Bucket4j token bucket per client IP (`request.getRemoteAddr()`), **only** `POST /api/v1/links`, via `RateLimitInterceptor` registered in `common/WebConfig` (`link/` doesn't know about it). Buckets in a bounded, expiring Caffeine cache (100k clients, 10 min idle). 429 ProblemDetail + `Retry-After`; `X-RateLimit-Remaining` on success. Per instance (Redis `ProxyManager` is the multi-instance option). | Prevents abuse of the write endpoint without needing auth. A bounded map keeps memory flat when many IPs hit the service. |
 | Schema | Flyway only; JPA `ddl-auto: validate` | Schema changes are explicit, reviewable, and versioned. |
 
 ## Deliberately NOT built yet (reserved for the Layer 2 brownfield demo)
@@ -86,5 +86,6 @@ Do not add these features unless the task explicitly asks for them.
   Feature packages signal HTTP errors by throwing subclasses of Spring's `ErrorResponseException`
   (e.g. `LinkNotFoundException`), so `common/` never imports feature exception types.
 - Integration tests extend `IntegrationTestBase` (shared Postgres + Redis containers, started once
-  per JVM, `test` profile). Don't assume an empty database: use unique short codes per test.
+  per JVM, `test` profile). The `test` profile raises the create-links rate limit so tests never
+  hit 429; `RateLimitIT` uses the `small-rate-limit` profile (capacity 3). Don't assume an empty database: use unique short codes per test.
 - Keep `mvn verify` green before considering a task done.
