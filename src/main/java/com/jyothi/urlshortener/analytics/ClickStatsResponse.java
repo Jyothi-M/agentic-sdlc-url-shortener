@@ -6,13 +6,15 @@ import java.util.List;
 
 /** Click statistics for one short link. */
 public record ClickStatsResponse(
-        String shortCode,
-        @Schema(description = "All recorded redirects") long totalClicks,
-        @Schema(description = "Distinct hashed client IPs; clicks with an unknown IP are not counted")
+        @Schema(example = "Ab3dE9x") String shortCode,
+        @Schema(description = "All recorded redirects", example = "42") long totalClicks,
+        @Schema(description = "Distinct hashed client IPs; clicks with an unknown IP are not counted", example = "17")
         long uniqueVisitors,
         @Schema(description = "Clicks per UTC calendar day, oldest first; days without clicks are omitted")
         List<DailyClicks> clicksPerDay) {
 
-    public record DailyClicks(LocalDate date, long clicks) {
+    public record DailyClicks(
+            @Schema(description = "UTC calendar day", example = "2026-12-03") LocalDate date,
+            @Schema(example = "12") long clicks) {
     }
 }

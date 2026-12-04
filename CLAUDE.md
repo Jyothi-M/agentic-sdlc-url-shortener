@@ -8,7 +8,8 @@ URL shortener service — **Layer 1** of a take-home assignment. A later **Layer
 SDLC orchestrator) will make brownfield changes to this codebase, so the code must stay small,
 modular, conventional, and well-tested. Optimize for *readability and predictability* over cleverness.
 
-See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, and open questions.
+See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, and open questions, and
+`docs/DECISIONS.md` for each decision's alternatives and the known limitations.
 
 ## Tech stack
 
@@ -22,9 +23,11 @@ See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, a
 ## Commands
 
 ```bash
-docker compose up -d          # start Postgres + Redis for local dev
-mvn spring-boot:run           # run the app with the `local` profile (http://localhost:8080)
-mvn verify                    # compile + unit + integration tests (needs Docker for Testcontainers)
+docker compose up -d postgres redis   # start dependencies for local dev
+mvn spring-boot:run                   # run the app with the `local` profile (http://localhost:8080)
+mvn verify                            # compile + unit + integration tests (needs Docker for Testcontainers)
+docker compose up --build             # whole system in Docker (needs IP_HASH_SECRET in .env; see .env.example)
+scripts/smoke-test.sh [base-url]      # create a link, follow it, print stats against a running instance
 ```
 
 Swagger UI: `http://localhost:8080/swagger-ui.html` · OpenAPI JSON: `/v3/api-docs`
@@ -47,7 +50,7 @@ Rules:
   analytics repositories directly.
 - Controllers are thin; business logic lives in services. Use Java `record`s for DTOs. No Lombok.
 
-## Key decisions (do not change without updating this file and REQUIREMENTS.md)
+## Key decisions (do not change without updating this file, REQUIREMENTS.md and docs/DECISIONS.md)
 
 | Decision | Choice | Why |
 |---|---|---|
