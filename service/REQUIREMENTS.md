@@ -36,13 +36,23 @@
 ### FR-5 API documentation
 - OpenAPI spec at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
 
+### FR-6 QR code
+- `GET /api/v1/links/{shortCode}/qr` → `200` with `Content-Type: image/png`: a square black-on-white QR
+  code that encodes the link's `shortUrl`, built exactly as in FR-1 (`app.base-url`, one `/`, the code).
+- Optional `size` query parameter: width and height in pixels, default `256`, `64`–`1024` inclusive.
+  The image is exactly `size` x `size` pixels.
+- `size` out of range → `400` ProblemDetail with `detail: "Request validation failed."` and an
+  `errors.size` message. A non-integer `size` (e.g. `abc`, `12.5`) → `400` ProblemDetail.
+- Unknown code (case-sensitive) → `404 Not Found`, same body as the details endpoint.
+- Read from Postgres (never cached), **not** counted as a click, **not** rate limited.
+
 ## 2. Non-functional requirements
 
 | ID | Requirement |
 |---|---|
 | NFR-1 Performance | Redirect lookups are served from Redis on a cache hit (cache-aside, key `link:<code>`, TTL `app.link-cache.ttl`, default 24 h); only a miss queries Postgres. Unknown codes are never cached. Target p95 < 50 ms in-region. |
 | NFR-2 Uniqueness | Short codes are unique, enforced by a DB constraint; collisions retried up to 3 times. |
-| NFR-3 Abuse protection | `POST /api/v1/links` is rate-limited per client IP: token bucket, burst 20, refilled evenly over 1 min (`app.rate-limit.create-links.*`). Over the limit → `429` ProblemDetail with `Retry-After` (seconds until the next token). Allowed requests get `X-RateLimit-Remaining`. Every create attempt counts, including invalid ones. Redirects and stats are never limited. |
+| NFR-3 Abuse protection | `POST /api/v1/links` is rate-limited per client IP: token bucket, burst 20, refilled evenly over 1 min (`app.rate-limit.create-links.*`). Over the limit → `429` ProblemDetail with `Retry-After` (seconds until the next token). Allowed requests get `X-RateLimit-Remaining`. Every create attempt counts, including invalid ones. Redirects, details, stats and QR codes are never limited; the QR `size` cap (1024 px) bounds the cost of one request. |
 | NFR-4 Privacy | Client IPs stored only as HMAC-SHA256 with a server-side secret. |
 | NFR-5 Resilience | If Redis is unavailable, redirects fall back to Postgres (degraded, not down). Each cache read/write fails after at most the 500 ms Redis timeout and is logged, so redirects slow down but keep working. `/actuator/health` reports Redis as `DEGRADED` (HTTP 200); readiness depends on the database only. |
 | NFR-6 Maintainability | Package-by-feature, Flyway-versioned schema, tests run against real Postgres/Redis via Testcontainers. |

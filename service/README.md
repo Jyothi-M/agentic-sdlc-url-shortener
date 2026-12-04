@@ -6,6 +6,7 @@ A URL shortener with click analytics, built with Spring Boot 3.5, Java 21, Postg
 
 - **Shorten:** `POST /api/v1/links` returns a random 7-character code such as `Ab3dE9x`.
 - **Redirect:** `GET /{code}` returns a `302` to the long URL. Lookups are cached in Redis.
+- **QR codes:** `GET /api/v1/links/{code}/qr?size=256` returns a PNG QR code of the short URL (64–1024 px).
 - **Analytics:** every redirect records a click (hashed IP, user agent, referrer) in the background. `GET /api/v1/links/{code}/stats` reports totals, unique visitors and clicks per day.
 - **Protection:** link creation is rate-limited per client IP. A Redis outage slows redirects but never breaks them.
 
@@ -23,7 +24,7 @@ flowchart LR
 
     subgraph app["Spring Boot app"]
         rl["RateLimitInterceptor<br/>(POST /api/v1/links only)"]
-        links["LinkController<br/>create, details"]
+        links["LinkController<br/>create, details, QR code"]
         redirect["RedirectController<br/>GET /{code} → 302"]
         stats["ClickStatsController<br/>stats"]
         lookup["LinkLookup<br/>@Cacheable"]
@@ -39,6 +40,7 @@ flowchart LR
     lookup -- "1. cache hit" --> redis
     lookup -. "2. miss or Redis down" .-> pg
     client -- "GET …/stats" --> stats --> pg
+    client -- "GET /api/v1/links/{code}[/qr]" --> links
 
     redirect -- "LinkClickedEvent<br/>(after the 302 is decided)" --> publisher
     publisher -. "async, bounded queue" .-> listener
@@ -47,7 +49,7 @@ flowchart LR
 
 - **Hot path:** a redirect checks Redis first. On a miss it reads Postgres and caches the result for 24 h. Unknown codes are never cached.
 - **Async click path:** a redirect publishes an in-process event carrying the already hashed IP. An `@Async` listener saves it, and failures there are logged and dropped. The redirect never waits for analytics and can't be failed by it.
-- **Packages** are organised by feature: `link/` (create, resolve, redirect), `analytics/` (clicks, stats) and `common/` (errors, rate limiting, caching, IP hashing, config). `link/` never depends on `analytics/`, and `common/` depends on neither.
+- **Packages** are organised by feature: `link/` (create, resolve, redirect, QR codes), `analytics/` (clicks, stats) and `common/` (errors, rate limiting, caching, IP hashing, config). `link/` never depends on `analytics/`, and `common/` depends on neither.
 
 ## Quick start
 
@@ -99,6 +101,10 @@ curl -i http://localhost:8080/Ab3dE9x
 # Link details -> 200
 curl http://localhost:8080/api/v1/links/Ab3dE9x
 
+# QR code of the short URL -> 200 image/png, exactly size x size pixels
+# (size: 64–1024, default 256; read from Postgres, not cached, not rate limited, not counted as a click)
+curl -o Ab3dE9x.png 'http://localhost:8080/api/v1/links/Ab3dE9x/qr?size=512'
+
 # Click statistics -> 200 (clicks appear within moments of the redirect)
 curl http://localhost:8080/api/v1/links/Ab3dE9x/stats
 # {"shortCode":"Ab3dE9x","totalClicks":1,"uniqueVisitors":1,"clicksPerDay":[{"date":"2026-12-03","clicks":1}]}
@@ -113,14 +119,17 @@ curl -H 'Content-Type: application/json' -d '{"url":"ftp://example.com"}' http:/
 curl http://localhost:8080/NoSuch1
 # 404 {"type":"about:blank","title":"Link not found","status":404,"detail":"No link found for short code 'NoSuch1'.","instance":"/NoSuch1"}
 
+curl 'http://localhost:8080/api/v1/links/Ab3dE9x/qr?size=2000'
+# 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"Request validation failed.","instance":"/api/v1/links/Ab3dE9x/qr","errors":{"size":"must be less than or equal to 1024"}}
+
 # 21st create within a minute from one IP -> 429, with header Retry-After: 3
 # {"type":"about:blank","title":"Too Many Requests","status":429,"detail":"Too many links created from this address. Retry after 3 seconds.","instance":"/api/v1/links"}
 ```
 
 | Status | When |
 |---|---|
-| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Also malformed JSON or a missing `url` (with a per-field `errors` map). |
-| `404` | Unknown short code (redirect, details, stats). |
+| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Also malformed JSON or a missing `url` (with a per-field `errors` map). QR `size` outside 64–1024 (with `errors.size`) or not an integer. |
+| `404` | Unknown short code (redirect, details, stats, QR code). |
 | `429` | Link creation rate limit exceeded; see `Retry-After`. |
 | `503` | No unique short code after 3 attempts (astronomically rare); safe to retry. |
 
