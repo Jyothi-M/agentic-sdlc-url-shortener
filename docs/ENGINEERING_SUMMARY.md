@@ -193,8 +193,10 @@ cd orchestrator
 docker compose up -d                 # Postgres on 5433
 ./mvnw spring-boot:run               # dashboard at http://localhost:8081/
 
-# Real runs: headless Claude Code agents and draft PRs
-AGENTS_PROVIDER=claude-code WORKSPACE_PROVIDER=git ./mvnw spring-boot:run
+# Real runs: headless Claude Code agents and draft PRs.
+# Run branches are pushed to the clone's "origin" and draft PRs opened there, so run this from
+# your own fork (you need push rights). The default fake mode above needs neither Claude nor gh.
+AGENTS_PROVIDER=claude-code WORKSPACE_PROVIDER=git TARGET_REPO_PATH="$(cd .. && pwd)" ./mvnw spring-boot:run
 scripts/sdlc start "Links should be able to expire."
 
 # Tests (either module)
