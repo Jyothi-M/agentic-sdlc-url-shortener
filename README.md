@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml)
 
+> **Reviewers, start here:** [docs/ENGINEERING_SUMMARY.md](docs/ENGINEERING_SUMMARY.md) (plan, how each requirement
+> is met, validation, risks, assumptions, limitations, setup) and [docs/SCENARIOS.md](docs/SCENARIOS.md) (the
+> greenfield, brownfield and ambiguous runs, with evidence).
+
 A take-home assignment in two layers, kept in one repository:
 
 | Layer | Directory | What it is | Status |

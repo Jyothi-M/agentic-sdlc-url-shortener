@@ -1,0 +1,3323 @@
+[
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 1,
+    "occurredAt": "2026-12-04T14:01:31.753091Z",
+    "actor": "human:mavillajyothi",
+    "type": "RUN_CREATED",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "branch": "sdlc/855e2d60-links-should-be-able-to",
+      "baseRef": "v1.1-layer1",
+      "workflow": "sdlc",
+      "maxReplans": 3,
+      "maxRetries": 10,
+      "maxAgentCalls": 60,
+      "maxWallTimeMs": 7200000,
+      "workflowSha256": "00a827626db8a45978cf99ac4548dc27d8afa252e2f058c30c6c41f5aa1bdc32",
+      "workflowVersion": 1
+    },
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "b2616356d068b760ff50c7441162c8e55c50e89c0e13fe2a10831afd32fb5310"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 2,
+    "occurredAt": "2026-12-04T14:01:31.759883Z",
+    "actor": "human:mavillajyothi",
+    "type": "ARTIFACT_CREATED",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "key": "requirement",
+      "sha256": "20084c591ef7574c625618ca0027d472ae155c69ac3b8446e8f8a1b889832b75",
+      "version": 1,
+      "artifactId": 51
+    },
+    "prevHash": "b2616356d068b760ff50c7441162c8e55c50e89c0e13fe2a10831afd32fb5310",
+    "hash": "1b6d707488fa2ec66132d95b481ada0277f0bd038d50edefb7d19992157ff8a2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 3,
+    "occurredAt": "2026-12-04T14:01:31.775372Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "CREATED",
+      "reason": "picked up by the scheduler"
+    },
+    "prevHash": "1b6d707488fa2ec66132d95b481ada0277f0bd038d50edefb7d19992157ff8a2",
+    "hash": "f440491799a9776778acda9f2f0bf3a11979bff46dc5c171398c12be29cc7e21"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 4,
+    "occurredAt": "2026-12-04T14:01:31.776596Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "f440491799a9776778acda9f2f0bf3a11979bff46dc5c171398c12be29cc7e21",
+    "hash": "a48b5f46fdadd6416b22c0cfcd6c692f0a3455af0300110e9b95f681518f8ff8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 5,
+    "occurredAt": "2026-12-04T14:01:31.780510Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "a48b5f46fdadd6416b22c0cfcd6c692f0a3455af0300110e9b95f681518f8ff8",
+    "hash": "b4fe667db2ef3edaf8cd9564cda8b155205207bfa403fc003044b330512c0db3"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 6,
+    "occurredAt": "2026-12-04T14:01:31.781638Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "b4fe667db2ef3edaf8cd9564cda8b155205207bfa403fc003044b330512c0db3",
+    "hash": "2f075729c789eb774e942016a645d00dd58406e62a990a4ea034f5bb2aa4e483"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 7,
+    "occurredAt": "2026-12-04T14:02:17.513609Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "requirement-present",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "2f075729c789eb774e942016a645d00dd58406e62a990a4ea034f5bb2aa4e483",
+    "hash": "61ac1d2f2bcd670a2d6d04d851d28854354d3936030e7900256d065412243f2f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 8,
+    "occurredAt": "2026-12-04T14:02:17.514966Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:requirement-spec",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "61ac1d2f2bcd670a2d6d04d851d28854354d3936030e7900256d065412243f2f",
+    "hash": "1f59348bd88847225d586c18c74346aef5d4abae6fc1ed646df4aa80eb388bf4"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 9,
+    "occurredAt": "2026-12-04T14:02:17.516184Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "schema-valid:requirement-spec",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "1f59348bd88847225d586c18c74346aef5d4abae6fc1ed646df4aa80eb388bf4",
+    "hash": "b77f819171217a81b42fd162577add97456f7a7983ab9712667588891c531a4d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 10,
+    "occurredAt": "2026-12-04T14:02:17.517338Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.36921740000000003,
+      "outcome": "SUCCEEDED",
+      "numTurns": 11,
+      "durationMs": 45734,
+      "inputTokens": 177323,
+      "outputTokens": 4960,
+      "promptSha256": "4a15313ee9c6e0a5abc612b503a985a5708877532ad3845430d3926a124d5b3e",
+      "agentDurationMs": 45565
+    },
+    "prevHash": "b77f819171217a81b42fd162577add97456f7a7983ab9712667588891c531a4d",
+    "hash": "3864b29a2d17c385e0cc5dbff5ee6f3eee0050408803a2081d96981958b22bdd"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 11,
+    "occurredAt": "2026-12-04T14:02:17.520990Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "requirement-spec",
+      "sha256": "009444030231fd5224d5cebed66c3dd3e96436e40ba815b9ddd30d436a2eb928",
+      "version": 1,
+      "artifactId": 54
+    },
+    "prevHash": "3864b29a2d17c385e0cc5dbff5ee6f3eee0050408803a2081d96981958b22bdd",
+    "hash": "944a7e81d64cf5593dbad6a9a1478bf20eaa83e9827db320bf92db0ce4cb68e8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 12,
+    "occurredAt": "2026-12-04T14:02:17.522248Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "944a7e81d64cf5593dbad6a9a1478bf20eaa83e9827db320bf92db0ce4cb68e8",
+    "hash": "c8e1212a9c7179087bf47b58edcc7b9bff74a3057ce9ee972f5912db97e59cec"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 13,
+    "occurredAt": "2026-12-04T14:02:17.525720Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "c8e1212a9c7179087bf47b58edcc7b9bff74a3057ce9ee972f5912db97e59cec",
+    "hash": "5bfd6620bc711cf3f530674fe8a380c6ac81526e7d7dbae41002bb2b26a19f48"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 14,
+    "occurredAt": "2026-12-04T14:02:17.526988Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "5bfd6620bc711cf3f530674fe8a380c6ac81526e7d7dbae41002bb2b26a19f48",
+    "hash": "5ff6ad0ac0108fea82a18e7e88d70cd444442fe216cdeb6ac1736c6e2f086441"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 15,
+    "occurredAt": "2026-12-04T14:02:17.536126Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "5ff6ad0ac0108fea82a18e7e88d70cd444442fe216cdeb6ac1736c6e2f086441",
+    "hash": "657c5962342f4661a46410fc7a561eed032055673ffe1d00c66bf57e99fd61e4"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 16,
+    "occurredAt": "2026-12-04T14:02:17.537379Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "657c5962342f4661a46410fc7a561eed032055673ffe1d00c66bf57e99fd61e4",
+    "hash": "e1539dbc1c535519cc31628cf9cea0977bc8f0be7545ecc292eaffc7af796a1a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 17,
+    "occurredAt": "2026-12-04T14:02:34.491331Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:ambiguity-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "e1539dbc1c535519cc31628cf9cea0977bc8f0be7545ecc292eaffc7af796a1a",
+    "hash": "2ee4f459fd1b9585b52cbcdaf52d42f9ed9c077e5091cd77484ec022d913f17e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 18,
+    "occurredAt": "2026-12-04T14:02:34.496243Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.183593,
+      "outcome": "NEEDS_HUMAN",
+      "numTurns": 2,
+      "durationMs": 16973,
+      "inputTokens": 56162,
+      "outputTokens": 1795,
+      "promptSha256": "8e077759daed7eab0feb6ffc08575a93bee858a0498bd330b289fccf41186fcf",
+      "agentDurationMs": 16859
+    },
+    "prevHash": "2ee4f459fd1b9585b52cbcdaf52d42f9ed9c077e5091cd77484ec022d913f17e",
+    "hash": "ef5b356057a8a65687f03c1708c68b089b8081b3a1208299338ae319685182ee"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 19,
+    "occurredAt": "2026-12-04T14:02:34.506506Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "ambiguity-report",
+      "sha256": "a213721341068cb4a24cee3e160038c2b26767931897f9a140a7f12c30fba6f1",
+      "version": 1,
+      "artifactId": 55
+    },
+    "prevHash": "ef5b356057a8a65687f03c1708c68b089b8081b3a1208299338ae319685182ee",
+    "hash": "3a7b8ff57d6468be254b778d42bb5f65eff0430ab798b0f3d5b1490b5280cf06"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 20,
+    "occurredAt": "2026-12-04T14:02:34.508505Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "NEEDS_HUMAN"
+    },
+    "prevHash": "3a7b8ff57d6468be254b778d42bb5f65eff0430ab798b0f3d5b1490b5280cf06",
+    "hash": "ccf4a301c30681ae8955ad66ea66cc752080942b19672858bcf22c90fae258ae"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 21,
+    "occurredAt": "2026-12-04T14:02:34.517693Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "waiting for a human: CLARIFICATION"
+    },
+    "prevHash": "ccf4a301c30681ae8955ad66ea66cc752080942b19672858bcf22c90fae258ae",
+    "hash": "82d7a9181566b77c4f090485c4facbc0eb027681afa2fe2e4665cc4d8abba5b1"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 22,
+    "occurredAt": "2026-12-04T14:02:34.520411Z",
+    "actor": "system",
+    "type": "CHECKPOINT_OPENED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "kind": "CLARIFICATION",
+      "shownArtifactIds": [
+        51,
+        54,
+        55
+      ]
+    },
+    "prevHash": "82d7a9181566b77c4f090485c4facbc0eb027681afa2fe2e4665cc4d8abba5b1",
+    "hash": "d1ec37253da79cff330fc67bce2ed1dc7ad6ef125005cb8771d2cd25e430889c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 23,
+    "occurredAt": "2026-12-04T14:02:34.522535Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_CLARIFICATION",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "d1ec37253da79cff330fc67bce2ed1dc7ad6ef125005cb8771d2cd25e430889c",
+    "hash": "5ea075fea69600d0d207d08d47440a5d9c49bb3f8d0faf0aec93b3c8bb3600dd"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 24,
+    "occurredAt": "2026-12-04T14:05:24.934091Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "key": "clarifications",
+      "sha256": "fd4b260b6eb56089216936eefa39c959a65104b4c0468eb846c432d4c21b2900",
+      "version": 1,
+      "artifactId": 57
+    },
+    "prevHash": "5ea075fea69600d0d207d08d47440a5d9c49bb3f8d0faf0aec93b3c8bb3600dd",
+    "hash": "31079d4251e87050fb7954345f883668f5405994e77571c543a6ce2115e2008e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 25,
+    "occurredAt": "2026-12-04T14:05:24.949390Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "31079d4251e87050fb7954345f883668f5405994e77571c543a6ce2115e2008e",
+    "hash": "21e13442a385afe614142bd8684b47402c100acd677a7852f964512d88a3c762"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 26,
+    "occurredAt": "2026-12-04T14:05:24.953621Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "release-readiness",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "21e13442a385afe614142bd8684b47402c100acd677a7852f964512d88a3c762",
+    "hash": "bc45587e47e393b05f6243d1921b8e96c818af1f512bbb7d0623a15b33f6ebf6"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 27,
+    "occurredAt": "2026-12-04T14:05:24.956665Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "validation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "bc45587e47e393b05f6243d1921b8e96c818af1f512bbb7d0623a15b33f6ebf6",
+    "hash": "f1945de4372452e9641789f375ad13d74df5436d25f3a303e35b7469558a8435"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 28,
+    "occurredAt": "2026-12-04T14:05:24.960324Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "join",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "f1945de4372452e9641789f375ad13d74df5436d25f3a303e35b7469558a8435",
+    "hash": "9d36a8a957bfd3ea9ef2f274051fe62265611f957427f3f9ea7f8ad41b6e9956"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 29,
+    "occurredAt": "2026-12-04T14:05:24.964657Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "9d36a8a957bfd3ea9ef2f274051fe62265611f957427f3f9ea7f8ad41b6e9956",
+    "hash": "16237967ea6d0df34231bb6b14f0c34ebc4be2cd717e5c111eeed5784d33bb19"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 30,
+    "occurredAt": "2026-12-04T14:05:24.967078Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "16237967ea6d0df34231bb6b14f0c34ebc4be2cd717e5c111eeed5784d33bb19",
+    "hash": "c51922fc2ca6f65bc17fab79fcef72cbd7ed824c208d8fc97b4c96b47c955b01"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 31,
+    "occurredAt": "2026-12-04T14:05:24.969099Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "c51922fc2ca6f65bc17fab79fcef72cbd7ed824c208d8fc97b4c96b47c955b01",
+    "hash": "c28669616d049d42a47802258defd6bc0afe6a6a452666f4c0219d8a875f28f1"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 32,
+    "occurredAt": "2026-12-04T14:05:24.971308Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "c28669616d049d42a47802258defd6bc0afe6a6a452666f4c0219d8a875f28f1",
+    "hash": "c4a2fe8d40a08b43cbe1aa78801e9c2d1ed5b7c794732450cccd09ce06814df8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 33,
+    "occurredAt": "2026-12-04T14:05:24.974331Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "c4a2fe8d40a08b43cbe1aa78801e9c2d1ed5b7c794732450cccd09ce06814df8",
+    "hash": "a5ba2a0fbe0eebc3be8c34cedb032bf4ca3c3b41777b82778bfeb99c8f4d0183"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 34,
+    "occurredAt": "2026-12-04T14:05:24.978043Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "a5ba2a0fbe0eebc3be8c34cedb032bf4ca3c3b41777b82778bfeb99c8f4d0183",
+    "hash": "ff634b89662b8298959f858d35f46a583534f0b002eaabd3e4e7c9e9d27cf1cd"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 35,
+    "occurredAt": "2026-12-04T14:05:24.981310Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "ff634b89662b8298959f858d35f46a583534f0b002eaabd3e4e7c9e9d27cf1cd",
+    "hash": "75d2cfb4c1f55e7d52afdbd2adcae6cc1aa73d2568579322a5a666a7ba90676e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 36,
+    "occurredAt": "2026-12-04T14:05:24.986087Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "AWAITING_APPROVAL",
+      "reason": "clarifications answered by human:Jyothi_Mavilla"
+    },
+    "prevHash": "75d2cfb4c1f55e7d52afdbd2adcae6cc1aa73d2568579322a5a666a7ba90676e",
+    "hash": "1c396322ef4232cf6a2b61cea0b0a5b69474334bb9355e8178ba9004b561a2ba"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 37,
+    "occurredAt": "2026-12-04T14:05:25.021608Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "REPLANNED",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "root": "ambiguity-check",
+      "reason": "clarifications answered by human:Jyothi_Mavilla",
+      "generations": {
+        "docs": 2,
+        "join": 2,
+        "tests": 2,
+        "design": 2,
+        "validation": 2,
+        "policy-scan": 2,
+        "final-approval": 2,
+        "implementation": 2,
+        "ambiguity-check": 2,
+        "design-approval": 2,
+        "impact-analysis": 2,
+        "release-readiness": 2
+      },
+      "triggerArtifactId": 57
+    },
+    "prevHash": "1c396322ef4232cf6a2b61cea0b0a5b69474334bb9355e8178ba9004b561a2ba",
+    "hash": "33eb773a99013c31517de5ecedd8ecf47769b5e647cf7b4abf301fb0c66c48b5"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 38,
+    "occurredAt": "2026-12-04T14:05:25.024369Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "33eb773a99013c31517de5ecedd8ecf47769b5e647cf7b4abf301fb0c66c48b5",
+    "hash": "bbf43c0f6554497d3f48cb4589f1a83e636c08c9ac455da109c1b69ba6e79bae"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 39,
+    "occurredAt": "2026-12-04T14:05:25.034174Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "bbf43c0f6554497d3f48cb4589f1a83e636c08c9ac455da109c1b69ba6e79bae",
+    "hash": "3a041035c849a50e47c3875a5e0e3176add34e44ad3d7422d35f86fbc14d602a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 40,
+    "occurredAt": "2026-12-04T14:05:25.035944Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "3a041035c849a50e47c3875a5e0e3176add34e44ad3d7422d35f86fbc14d602a",
+    "hash": "6f710ed083060a61b97883c7b1733a4124fadd70cdbd301b2eb9109c657ef5e9"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 41,
+    "occurredAt": "2026-12-04T14:05:25.037760Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "AWAITING_CLARIFICATION",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "6f710ed083060a61b97883c7b1733a4124fadd70cdbd301b2eb9109c657ef5e9",
+    "hash": "14e614df8624cfc06d722c502eaa7dcb474e2fe1e4e92bdfdef5fb82839c3de2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 42,
+    "occurredAt": "2026-12-04T14:05:40.369148Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:ambiguity-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "14e614df8624cfc06d722c502eaa7dcb474e2fe1e4e92bdfdef5fb82839c3de2",
+    "hash": "9ef0c5ec5e04d038ec44fa2f37b497677a8e3d3ee6bcbcddc2197dfcfe852446"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 43,
+    "occurredAt": "2026-12-04T14:05:40.377542Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.1986592,
+      "outcome": "SUCCEEDED",
+      "numTurns": 2,
+      "durationMs": 15448,
+      "inputTokens": 58647,
+      "outputTokens": 1582,
+      "promptSha256": "14d053cc1ab2dd73c6dd7b8bc28664bbf76fb09d6d35f3d4d56a1e5b9b52f5ba",
+      "agentDurationMs": 15170
+    },
+    "prevHash": "9ef0c5ec5e04d038ec44fa2f37b497677a8e3d3ee6bcbcddc2197dfcfe852446",
+    "hash": "322887610fbaf1b649a2f913833e00efe2f91964f69d499caa24ad1df0908d9a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 44,
+    "occurredAt": "2026-12-04T14:05:40.388131Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "key": "ambiguity-report",
+      "sha256": "1edeaca6cb985b3504b9bc33c89e076240e91e2abe9cbd84ed6fcb47608d697d",
+      "version": 2,
+      "artifactId": 58
+    },
+    "prevHash": "322887610fbaf1b649a2f913833e00efe2f91964f69d499caa24ad1df0908d9a",
+    "hash": "390cde693329ff62f7d69d053e841f8c1dcf86b5a04b9ee5391e61b0badd78e5"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 45,
+    "occurredAt": "2026-12-04T14:05:40.390481Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "390cde693329ff62f7d69d053e841f8c1dcf86b5a04b9ee5391e61b0badd78e5",
+    "hash": "b225b3784d8102dc693544be46ebbbb6d0b6143338b59a9cb02d420bdd927917"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 46,
+    "occurredAt": "2026-12-04T14:05:40.400726Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "b225b3784d8102dc693544be46ebbbb6d0b6143338b59a9cb02d420bdd927917",
+    "hash": "665728d6b9bf5bf037c9540dd51f8a39450db841c8410d37cb80ea691b7381ea"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 47,
+    "occurredAt": "2026-12-04T14:05:40.404007Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "665728d6b9bf5bf037c9540dd51f8a39450db841c8410d37cb80ea691b7381ea",
+    "hash": "91c8adf46bb4148ad69dfd789b3e27103d1007c921f877538acd929f127a6a73"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 48,
+    "occurredAt": "2026-12-04T14:05:40.420845Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "91c8adf46bb4148ad69dfd789b3e27103d1007c921f877538acd929f127a6a73",
+    "hash": "244dd4312712558a66051d1340bdec41abb43020d0a78f1e10fdbadd63aac04f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 49,
+    "occurredAt": "2026-12-04T14:05:40.423476Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "244dd4312712558a66051d1340bdec41abb43020d0a78f1e10fdbadd63aac04f",
+    "hash": "7798a2ad522f21851d2af80fa25b5d337765444a1c3cf616a740179ecf3f52b6"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 50,
+    "occurredAt": "2026-12-04T14:06:26.826364Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "gate": "no-open-clarifications",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "7798a2ad522f21851d2af80fa25b5d337765444a1c3cf616a740179ecf3f52b6",
+    "hash": "2adc37bc0525358075905b710a772be1917d720af8609d64fc603a4040888dda"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 51,
+    "occurredAt": "2026-12-04T14:06:26.827956Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:impact-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "2adc37bc0525358075905b710a772be1917d720af8609d64fc603a4040888dda",
+    "hash": "174402572ec2c7c69d00055404646eb3cb6424ef19dcbcc5724b58a2c65e6e81"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 52,
+    "occurredAt": "2026-12-04T14:06:26.828964Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "gate": "schema-valid:impact-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "174402572ec2c7c69d00055404646eb3cb6424ef19dcbcc5724b58a2c65e6e81",
+    "hash": "1107b43afdcfbb9c274fa4442547bbcf30fa196f0a36134e78c02d847cea3974"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 53,
+    "occurredAt": "2026-12-04T14:06:26.829920Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.42484960000000005,
+      "outcome": "SUCCEEDED",
+      "numTurns": 13,
+      "durationMs": 46463,
+      "inputTokens": 194101,
+      "outputTokens": 5485,
+      "promptSha256": "6029a3c76304ee41fe8dc019a739d5b29dba6389b0bab552f0a28a9c213e19d3",
+      "agentDurationMs": 46220
+    },
+    "prevHash": "1107b43afdcfbb9c274fa4442547bbcf30fa196f0a36134e78c02d847cea3974",
+    "hash": "281eb17a8e751faf9cdf0a065f768d612e43de4a3799956ed15cfdc639767ba9"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 54,
+    "occurredAt": "2026-12-04T14:06:26.833005Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "key": "impact-report",
+      "sha256": "c427165a2a3d6876e33453e1143f43b935a353d40f10b4b237960a79662b694c",
+      "version": 1,
+      "artifactId": 60
+    },
+    "prevHash": "281eb17a8e751faf9cdf0a065f768d612e43de4a3799956ed15cfdc639767ba9",
+    "hash": "370d626a468ac5879e002a99df0913459a55747ee02e1f1c94672e495cc68845"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 55,
+    "occurredAt": "2026-12-04T14:06:26.836745Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "370d626a468ac5879e002a99df0913459a55747ee02e1f1c94672e495cc68845",
+    "hash": "ae31813aed57b8c17f5c888b005e80ee44787426ed0810182fb13bd87a284b5d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 56,
+    "occurredAt": "2026-12-04T14:06:26.842419Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "ae31813aed57b8c17f5c888b005e80ee44787426ed0810182fb13bd87a284b5d",
+    "hash": "4520ef7b811690a95dd82cf83e90176d8469b0302d1980ef9e8997022d1560be"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 57,
+    "occurredAt": "2026-12-04T14:06:26.843376Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "4520ef7b811690a95dd82cf83e90176d8469b0302d1980ef9e8997022d1560be",
+    "hash": "f74dd39686262858e234874dc5a0eb53faa2199aeb78b344b856a03fb0de1eb2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 58,
+    "occurredAt": "2026-12-04T14:06:26.849042Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "f74dd39686262858e234874dc5a0eb53faa2199aeb78b344b856a03fb0de1eb2",
+    "hash": "cd2e842768b7ad74fcf90360eed8244beb2423c18ba014260c8b2f5deffd916d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 59,
+    "occurredAt": "2026-12-04T14:06:26.850066Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "cd2e842768b7ad74fcf90360eed8244beb2423c18ba014260c8b2f5deffd916d",
+    "hash": "e9b38cc067ea555bd40a2329dd56d3e1c430c4608669e43160f6e239cdf7fa44"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 60,
+    "occurredAt": "2026-12-04T14:08:27.447486Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:design-doc",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "e9b38cc067ea555bd40a2329dd56d3e1c430c4608669e43160f6e239cdf7fa44",
+    "hash": "46289995f72792d0e062d04371391b85b9c305a18e6972358e4fe555f43d2ba6"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 61,
+    "occurredAt": "2026-12-04T14:08:27.449015Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.7930994,
+      "outcome": "SUCCEEDED",
+      "numTurns": 29,
+      "durationMs": 120619,
+      "inputTokens": 410146,
+      "outputTokens": 14462,
+      "promptSha256": "5cf32936d2e179edd8fd3ef32af06afe6659e83d52f2f45621df5e6cce30200f",
+      "agentDurationMs": 120521
+    },
+    "prevHash": "46289995f72792d0e062d04371391b85b9c305a18e6972358e4fe555f43d2ba6",
+    "hash": "77017cb12358c780a18521ad73906b97d2b1d48ec5e9a6df74f8fa02d54dbc6a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 62,
+    "occurredAt": "2026-12-04T14:08:27.454825Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "key": "design-doc",
+      "sha256": "3bbf44a314f5ca066e12ea66abd5088381742bc91c2dbca8abc418b02748340f",
+      "version": 1,
+      "artifactId": 63
+    },
+    "prevHash": "77017cb12358c780a18521ad73906b97d2b1d48ec5e9a6df74f8fa02d54dbc6a",
+    "hash": "035b766ec7631447a0c4cdeafabd6b6c6b3d10d88e611e6750b069984510327d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 63,
+    "occurredAt": "2026-12-04T14:08:27.455951Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "035b766ec7631447a0c4cdeafabd6b6c6b3d10d88e611e6750b069984510327d",
+    "hash": "66a2d766d752814ecdffc9031fdb71ba9161103d8d70bc26ff64f399702278f9"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 64,
+    "occurredAt": "2026-12-04T14:08:27.514198Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "66a2d766d752814ecdffc9031fdb71ba9161103d8d70bc26ff64f399702278f9",
+    "hash": "1f5ecb0e3e3c758dafdcf2866bf229830cdb7fffd8ac3b0dfb996a1e6dff7adc"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 65,
+    "occurredAt": "2026-12-04T14:08:27.522494Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "1f5ecb0e3e3c758dafdcf2866bf229830cdb7fffd8ac3b0dfb996a1e6dff7adc",
+    "hash": "26ee0fc0aefbe67d7e8ba6edc0492705a6f79095b6e4232ef65a9bdb2ca2c23f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 66,
+    "occurredAt": "2026-12-04T14:08:27.526059Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "26ee0fc0aefbe67d7e8ba6edc0492705a6f79095b6e4232ef65a9bdb2ca2c23f",
+    "hash": "d040017b31bad682960ed0c6e68964dd4c03694d0e5f67e255cf8666e556bdc8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 67,
+    "occurredAt": "2026-12-04T14:08:27.527348Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "agent": "none",
+      "fallback": false
+    },
+    "prevHash": "d040017b31bad682960ed0c6e68964dd4c03694d0e5f67e255cf8666e556bdc8",
+    "hash": "7b6a72292474a7a5f379cbbe77cf7cbadfce610e22c9c722b54d6862c86de685"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 68,
+    "occurredAt": "2026-12-04T14:08:27.566350Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "7b6a72292474a7a5f379cbbe77cf7cbadfce610e22c9c722b54d6862c86de685",
+    "hash": "ea7940dad0405d77b70d84e409f61b536079aa94bac51691e07ca465c9114281"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 69,
+    "occurredAt": "2026-12-04T14:08:27.570751Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "waiting for a human: APPROVAL"
+    },
+    "prevHash": "ea7940dad0405d77b70d84e409f61b536079aa94bac51691e07ca465c9114281",
+    "hash": "d017b52e3dd316926181cb34bd86eff5863160eaed394e66234c5cdaecf8dbfb"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 70,
+    "occurredAt": "2026-12-04T14:08:27.572151Z",
+    "actor": "system",
+    "type": "CHECKPOINT_OPENED",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "kind": "APPROVAL",
+      "shownArtifactIds": [
+        51,
+        54,
+        57,
+        58,
+        60,
+        63
+      ]
+    },
+    "prevHash": "d017b52e3dd316926181cb34bd86eff5863160eaed394e66234c5cdaecf8dbfb",
+    "hash": "ec2b732b7683f528a58301034bb506108a8bea98d6f8a88c9d84d03b8b66158a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 71,
+    "occurredAt": "2026-12-04T14:08:27.573368Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "ec2b732b7683f528a58301034bb506108a8bea98d6f8a88c9d84d03b8b66158a",
+    "hash": "6338bcf5e3c60cddf6c5863648afcbfc65ba49edf48fc90ad23eddda2c2c4b0f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 72,
+    "occurredAt": "2026-12-04T14:13:09.213927Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "key": "design-feedback",
+      "sha256": "519b09c0de774ba4653fdfe741ed44164151f606ee6aad73d838b32cda89f4f1",
+      "version": 1,
+      "artifactId": 65
+    },
+    "prevHash": "6338bcf5e3c60cddf6c5863648afcbfc65ba49edf48fc90ad23eddda2c2c4b0f",
+    "hash": "9ccf5f1b3d4a12032a5df3a11560435e8b23db1165c20128bdf946712f9f064c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 73,
+    "occurredAt": "2026-12-04T14:13:09.229691Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "REJECTED",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "mode": "replan",
+      "feedback": "Design is close. Make the expiry rule a single source of truth: one isExpired(now) predicate (expired when now >= expiresAt, inclusive) used by the redirect path (cache and DB), the GET details \"expired\" flag, and click recording, always with the injected Clock. The 410 response must carry Cache-Control: no-store. Add boundary tests with MutableClock at exactly expiresAt, 1 ms before and 1 ms after, for both a cached and an uncached link."
+    },
+    "prevHash": "9ccf5f1b3d4a12032a5df3a11560435e8b23db1165c20128bdf946712f9f064c",
+    "hash": "78547d80cc12b7b3663703ec2e098374c18915b9d615106cd764faa4064a6899"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 74,
+    "occurredAt": "2026-12-04T14:13:09.234491Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "78547d80cc12b7b3663703ec2e098374c18915b9d615106cd764faa4064a6899",
+    "hash": "60e31223a1f2bfc6b0f9644e02a9da2212e80881304955e64cc95fdb2219ecba"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 75,
+    "occurredAt": "2026-12-04T14:13:09.237276Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "release-readiness",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "60e31223a1f2bfc6b0f9644e02a9da2212e80881304955e64cc95fdb2219ecba",
+    "hash": "1f76d9147db24168506d4ac59964c57dd0f422892ce24039b5819f45e3bab781"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 76,
+    "occurredAt": "2026-12-04T14:13:09.239807Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "validation",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "1f76d9147db24168506d4ac59964c57dd0f422892ce24039b5819f45e3bab781",
+    "hash": "2f023e1e1071e3413acdb5b05e8f3775257163ff03ea93e1bfba02536fec19d7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 77,
+    "occurredAt": "2026-12-04T14:13:09.242453Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "join",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "2f023e1e1071e3413acdb5b05e8f3775257163ff03ea93e1bfba02536fec19d7",
+    "hash": "f0df4d33d59a1aa182aa3d76c67f78ea8948d30543ed43408be61acb4046901f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 78,
+    "occurredAt": "2026-12-04T14:13:09.244814Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "f0df4d33d59a1aa182aa3d76c67f78ea8948d30543ed43408be61acb4046901f",
+    "hash": "d7800dc1f9d353ff51a7891b12b0267f0b86642ee0b92ac8a07fb590de333628"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 79,
+    "occurredAt": "2026-12-04T14:13:09.251010Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "d7800dc1f9d353ff51a7891b12b0267f0b86642ee0b92ac8a07fb590de333628",
+    "hash": "0f7dacf10a22f75b745257638be848e4022a368851eceb07401fbde90dbb72cb"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 80,
+    "occurredAt": "2026-12-04T14:13:09.253803Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "0f7dacf10a22f75b745257638be848e4022a368851eceb07401fbde90dbb72cb",
+    "hash": "26130737ea5a065ed9a0ae118b085741819c75335d2ba24659d3b69572264008"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 81,
+    "occurredAt": "2026-12-04T14:13:09.256339Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "PENDING",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "26130737ea5a065ed9a0ae118b085741819c75335d2ba24659d3b69572264008",
+    "hash": "8e9a76ea04ccce5b7d9ed6036804c433f1f9dd2b0247fc4aef6b688d0521122d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 82,
+    "occurredAt": "2026-12-04T14:13:09.259499Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "AWAITING_APPROVAL",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "8e9a76ea04ccce5b7d9ed6036804c433f1f9dd2b0247fc4aef6b688d0521122d",
+    "hash": "ea36a419eb4d66229fe4dca8a046066553a03bdd53f4203767b43eaa4d3972f7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 83,
+    "occurredAt": "2026-12-04T14:13:09.262220Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 2,
+    "attempt": null,
+    "payload": {
+      "to": "INVALIDATED",
+      "from": "SUCCEEDED",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla"
+    },
+    "prevHash": "ea36a419eb4d66229fe4dca8a046066553a03bdd53f4203767b43eaa4d3972f7",
+    "hash": "24d541ca22e7fc3eb82ad99f9cc8f097a447be38ca4cdd6dd8d92a9c69f31564"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 84,
+    "occurredAt": "2026-12-04T14:13:09.284736Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "REPLANNED",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "root": "design",
+      "reason": "rejected at design-approval by human:Jyothi_Mavilla",
+      "generations": {
+        "docs": 3,
+        "join": 3,
+        "tests": 3,
+        "design": 3,
+        "validation": 3,
+        "policy-scan": 3,
+        "final-approval": 3,
+        "implementation": 3,
+        "design-approval": 3,
+        "release-readiness": 3
+      },
+      "triggerArtifactId": 65
+    },
+    "prevHash": "24d541ca22e7fc3eb82ad99f9cc8f097a447be38ca4cdd6dd8d92a9c69f31564",
+    "hash": "f55e19328b6d466fe4b0523af3a1aaa0b8fa950966a51688e20d3ccf340432d0"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 85,
+    "occurredAt": "2026-12-04T14:13:09.286024Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "f55e19328b6d466fe4b0523af3a1aaa0b8fa950966a51688e20d3ccf340432d0",
+    "hash": "64a3845dd8f84c4459461a7e8dd940b6579ce49316a6cd7bf5cacb6e3cfb568e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 86,
+    "occurredAt": "2026-12-04T14:13:09.291303Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "64a3845dd8f84c4459461a7e8dd940b6579ce49316a6cd7bf5cacb6e3cfb568e",
+    "hash": "7c52d5ce02c06453602d6d12659693aeb7d8561979ef0d770ea9f3a78c9b35a8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 87,
+    "occurredAt": "2026-12-04T14:13:09.292460Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "7c52d5ce02c06453602d6d12659693aeb7d8561979ef0d770ea9f3a78c9b35a8",
+    "hash": "605fc25f4cfcce9b819b3d7fafd4e22d797bb961ebdb858f4df968f44ac4b015"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 88,
+    "occurredAt": "2026-12-04T14:13:09.293634Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "AWAITING_APPROVAL",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "605fc25f4cfcce9b819b3d7fafd4e22d797bb961ebdb858f4df968f44ac4b015",
+    "hash": "657b50fd145a73088a617ad171a960c599c3e4f11b21685142e52f2669b1355a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 89,
+    "occurredAt": "2026-12-04T14:15:20.143450Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:design-doc",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "657b50fd145a73088a617ad171a960c599c3e4f11b21685142e52f2669b1355a",
+    "hash": "06cdf1241109d43b7d993c195359fb1c25472310c5330346d7cc7939df495696"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 90,
+    "occurredAt": "2026-12-04T14:15:20.148721Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.7903722000000001,
+      "outcome": "SUCCEEDED",
+      "numTurns": 25,
+      "durationMs": 130932,
+      "inputTokens": 298171,
+      "outputTokens": 15468,
+      "promptSha256": "c0efdd23cf5d53edcf9ffa20d57cd2f64a89df8455fc9791326adf611f60e61f",
+      "agentDurationMs": 130713
+    },
+    "prevHash": "06cdf1241109d43b7d993c195359fb1c25472310c5330346d7cc7939df495696",
+    "hash": "66dd6c385dd55099e5c0cb97b407acf8abaa425d177212456db293299325a581"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 91,
+    "occurredAt": "2026-12-04T14:15:20.162581Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "design-doc",
+      "sha256": "0b70a50c4764f3e008089d0bb0d7abce3fee610a247f770c666414209022e06e",
+      "version": 2,
+      "artifactId": 66
+    },
+    "prevHash": "66dd6c385dd55099e5c0cb97b407acf8abaa425d177212456db293299325a581",
+    "hash": "a3c4013efe6d84d6d0087a6d4be98c4c39dfb3863994b9d0f60807077d0e68d8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 92,
+    "occurredAt": "2026-12-04T14:15:20.164503Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "a3c4013efe6d84d6d0087a6d4be98c4c39dfb3863994b9d0f60807077d0e68d8",
+    "hash": "63f7c3d047a2eff9c47d39d055613e4921e589c6f273606277c22cb5e72e11ac"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 93,
+    "occurredAt": "2026-12-04T14:15:20.238687Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "63f7c3d047a2eff9c47d39d055613e4921e589c6f273606277c22cb5e72e11ac",
+    "hash": "9524ffb5bdbee965aa9c9598a1511cabed2f309031174cf49c092affeddd6020"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 94,
+    "occurredAt": "2026-12-04T14:15:20.248319Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "9524ffb5bdbee965aa9c9598a1511cabed2f309031174cf49c092affeddd6020",
+    "hash": "2e2c252189940d5dbbaae030a687bc3a2047ff7cc270cc0286b5dcd15a29bf15"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 95,
+    "occurredAt": "2026-12-04T14:15:20.251059Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "2e2c252189940d5dbbaae030a687bc3a2047ff7cc270cc0286b5dcd15a29bf15",
+    "hash": "085fd09dc82e9104c6bceb9bb8ab5a522289f58550f57e7e97a0b4fdf7617780"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 96,
+    "occurredAt": "2026-12-04T14:15:20.251996Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "none",
+      "fallback": false
+    },
+    "prevHash": "085fd09dc82e9104c6bceb9bb8ab5a522289f58550f57e7e97a0b4fdf7617780",
+    "hash": "9cad5e1bc72a889c66c0083393abb619dd0ac0a0fce4b176fbf1de8244c88105"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 97,
+    "occurredAt": "2026-12-04T14:15:20.278507Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "9cad5e1bc72a889c66c0083393abb619dd0ac0a0fce4b176fbf1de8244c88105",
+    "hash": "90533afee77ee88ea4f442811df737c6a08bc37af9c6189053291059a77447d7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 98,
+    "occurredAt": "2026-12-04T14:15:20.282729Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "waiting for a human: APPROVAL"
+    },
+    "prevHash": "90533afee77ee88ea4f442811df737c6a08bc37af9c6189053291059a77447d7",
+    "hash": "db1ed4a7edf1a4f9640b601e28db05dc005d48c9f539e7d4061618632d96d26c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 99,
+    "occurredAt": "2026-12-04T14:15:20.283688Z",
+    "actor": "system",
+    "type": "CHECKPOINT_OPENED",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "kind": "APPROVAL",
+      "shownArtifactIds": [
+        51,
+        54,
+        57,
+        58,
+        60,
+        65,
+        66
+      ]
+    },
+    "prevHash": "db1ed4a7edf1a4f9640b601e28db05dc005d48c9f539e7d4061618632d96d26c",
+    "hash": "6c881fe87cc705cbb3970f03f8387f17f5f64fd6dad60ac36ddd3487dcea71dc"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 100,
+    "occurredAt": "2026-12-04T14:15:20.284721Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "6c881fe87cc705cbb3970f03f8387f17f5f64fd6dad60ac36ddd3487dcea71dc",
+    "hash": "232cadc02581c683d3515b1029c08459f2c602bed8f8e040bc13c49555f43f7c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 101,
+    "occurredAt": "2026-12-04T14:17:15.589121Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "APPROVED",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "comment": "Approved",
+      "shownArtifactIds": [
+        51,
+        54,
+        57,
+        58,
+        60,
+        65,
+        66
+      ]
+    },
+    "prevHash": "232cadc02581c683d3515b1029c08459f2c602bed8f8e040bc13c49555f43f7c",
+    "hash": "7d9d494d68206e664e70f1ac89980f2633918025d01f90df5260e66eb7fbc56b"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 102,
+    "occurredAt": "2026-12-04T14:17:15.593773Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "AWAITING_APPROVAL",
+      "reason": "approved by human:Jyothi_Mavilla"
+    },
+    "prevHash": "7d9d494d68206e664e70f1ac89980f2633918025d01f90df5260e66eb7fbc56b",
+    "hash": "150e42a101b72b76fc8e6d8e568b44dc20d5c7c4972e202b34a6323a54510acf"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 103,
+    "occurredAt": "2026-12-04T14:17:15.596559Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "150e42a101b72b76fc8e6d8e568b44dc20d5c7c4972e202b34a6323a54510acf",
+    "hash": "8b8f6c34b10fad57754ceea2d02d71d059268a30ce9703fc79c4257d60586196"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 104,
+    "occurredAt": "2026-12-04T14:17:15.609852Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "8b8f6c34b10fad57754ceea2d02d71d059268a30ce9703fc79c4257d60586196",
+    "hash": "83bead1334d2837402e831d31cfe6f900f3ce568eb339afb935092e0d9a70d3e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 105,
+    "occurredAt": "2026-12-04T14:17:15.611838Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "83bead1334d2837402e831d31cfe6f900f3ce568eb339afb935092e0d9a70d3e",
+    "hash": "4a60c642afdfd69936141e56bbe2340f491106d800ddc5c46df574af7c69932c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 106,
+    "occurredAt": "2026-12-04T14:17:15.613609Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "AWAITING_APPROVAL",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "4a60c642afdfd69936141e56bbe2340f491106d800ddc5c46df574af7c69932c",
+    "hash": "954e789994e2642f75762deda40f26907ea5fa12feca5612639962bfc86eb484"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 107,
+    "occurredAt": "2026-12-04T14:21:46.275042Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "design-approved-or-skipped",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "954e789994e2642f75762deda40f26907ea5fa12feca5612639962bfc86eb484",
+    "hash": "a144661f3afa6d4f240ed5b25a4246602ccb9a7490c3e0840fdd551406fe0583"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 108,
+    "occurredAt": "2026-12-04T14:21:46.276352Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "worktree-clean",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "a144661f3afa6d4f240ed5b25a4246602ccb9a7490c3e0840fdd551406fe0583",
+    "hash": "a7e7f903437b3801b703071953d19ee312e5e2525b87dc6ee79f95e8bcc41b84"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 109,
+    "occurredAt": "2026-12-04T14:21:46.277228Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:allowed-paths",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "a7e7f903437b3801b703071953d19ee312e5e2525b87dc6ee79f95e8bcc41b84",
+    "hash": "4f742eead15e494df1375d17db6707c74e241398980253dfefd07d12550971b2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 110,
+    "occurredAt": "2026-12-04T14:21:46.278034Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-applied-migration-edits",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "4f742eead15e494df1375d17db6707c74e241398980253dfefd07d12550971b2",
+    "hash": "1f2a325ab10b7156abed6f15d3107a24cf97fc719da9d54ddab8e805de5058fd"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 111,
+    "occurredAt": "2026-12-04T14:21:46.278888Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-secrets",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "1f2a325ab10b7156abed6f15d3107a24cf97fc719da9d54ddab8e805de5058fd",
+    "hash": "74688671c4c5705fb7c898fd49fdef182b26c1bb8e3967a43e7fb12c8d930413"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 112,
+    "occurredAt": "2026-12-04T14:21:46.280260Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:max-diff-size",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "74688671c4c5705fb7c898fd49fdef182b26c1bb8e3967a43e7fb12c8d930413",
+    "hash": "3f621048729db84ae7dbc1e19c5bc77f800350f0ea38e4f6b94d913cbdec06fd"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 113,
+    "occurredAt": "2026-12-04T14:21:46.281084Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "builtin:compiles",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "3f621048729db84ae7dbc1e19c5bc77f800350f0ea38e4f6b94d913cbdec06fd",
+    "hash": "106d9baa8026830300c5d9436ecda93b188370dc2ef5ec604d309d6913afbd16"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 114,
+    "occurredAt": "2026-12-04T14:21:46.281867Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 2.0639374000000004,
+      "outcome": "SUCCEEDED",
+      "numTurns": 75,
+      "durationMs": 270716,
+      "inputTokens": 2646632,
+      "outputTokens": 34153,
+      "promptSha256": "2579b439cff056e4282e90915b20bde1833bbd5399fd0a06f4a3f4201389a8fb",
+      "agentDurationMs": 268206
+    },
+    "prevHash": "106d9baa8026830300c5d9436ecda93b188370dc2ef5ec604d309d6913afbd16",
+    "hash": "fe4c09f4670f19f632733cb0460a0decab8f3c8e11433640982a93b81ebfee76"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 115,
+    "occurredAt": "2026-12-04T14:21:46.286260Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "implementation-report",
+      "sha256": "289fe0c8e4f74c9581fc22ddbb9b5017f16e5e7772043f7cfbe23b2408a6ffdf",
+      "version": 1,
+      "artifactId": 72
+    },
+    "prevHash": "fe4c09f4670f19f632733cb0460a0decab8f3c8e11433640982a93b81ebfee76",
+    "hash": "e1e8be7fb8e7de9566ccb478186cdb05541d1125085a24b99acff8b36667fe1d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 116,
+    "occurredAt": "2026-12-04T14:21:46.288881Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "implementation-change-set",
+      "sha256": "2884993571f28a65e7ca3c5132f94d86151ea5b91f8cc4b76845afa32b37e198",
+      "version": 1,
+      "artifactId": 73
+    },
+    "prevHash": "e1e8be7fb8e7de9566ccb478186cdb05541d1125085a24b99acff8b36667fe1d",
+    "hash": "421e8b916c666e36b4c49f69398c667141b9b33e23b9300f06b942b2c9f4c7d7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 117,
+    "occurredAt": "2026-12-04T14:21:46.289735Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "421e8b916c666e36b4c49f69398c667141b9b33e23b9300f06b942b2c9f4c7d7",
+    "hash": "b908effdb9eb301796e082137d81132c986d2a9e2347a7c80153916af9b9b465"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 118,
+    "occurredAt": "2026-12-04T14:21:46.295881Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "b908effdb9eb301796e082137d81132c986d2a9e2347a7c80153916af9b9b465",
+    "hash": "9b5fa19bf8a69b2c0a5d3d934cbf92987ebdfb51891b21d55476b083c383b732"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 119,
+    "occurredAt": "2026-12-04T14:21:46.296779Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "9b5fa19bf8a69b2c0a5d3d934cbf92987ebdfb51891b21d55476b083c383b732",
+    "hash": "1c6a0e0ec16b7a44e9826edbda5f39979a44084fc988b3cdd0719d79c9b7660c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 120,
+    "occurredAt": "2026-12-04T14:21:46.297565Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "1c6a0e0ec16b7a44e9826edbda5f39979a44084fc988b3cdd0719d79c9b7660c",
+    "hash": "61cb34638db5a51410e90acf2ea99e1362b6558143f0bd19ba724ad811e26fc5"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 121,
+    "occurredAt": "2026-12-04T14:21:46.298348Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "61cb34638db5a51410e90acf2ea99e1362b6558143f0bd19ba724ad811e26fc5",
+    "hash": "5610e0c7d4b1a50d3aa7651bc0b78724ead256577ed913338577f859c37f1873"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 122,
+    "occurredAt": "2026-12-04T14:21:46.306214Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "5610e0c7d4b1a50d3aa7651bc0b78724ead256577ed913338577f859c37f1873",
+    "hash": "c719eff32065738b4093231acc45c6feac31a85fb1dd571ef27b83d3700e883c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 123,
+    "occurredAt": "2026-12-04T14:21:46.307134Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "c719eff32065738b4093231acc45c6feac31a85fb1dd571ef27b83d3700e883c",
+    "hash": "c1b5bb5f2fbbd5a8c18f98222e08a412c636a65a307b3fe4c5ceed69deb272d0"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 124,
+    "occurredAt": "2026-12-04T14:21:46.309183Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "c1b5bb5f2fbbd5a8c18f98222e08a412c636a65a307b3fe4c5ceed69deb272d0",
+    "hash": "a572a5cc55dd56f97c09d031d4c4d4c919411ff05ca524541565fef9977c1ff2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 125,
+    "occurredAt": "2026-12-04T14:21:46.309918Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "a572a5cc55dd56f97c09d031d4c4d4c919411ff05ca524541565fef9977c1ff2",
+    "hash": "8bf087ca815586033ab3862dd840e49b0ac05c4257b785dd869d6f477d1d7c6d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 126,
+    "occurredAt": "2026-12-04T14:21:46.311795Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "8bf087ca815586033ab3862dd840e49b0ac05c4257b785dd869d6f477d1d7c6d",
+    "hash": "7e95a57ec359ff7d19e72fe24d8106ce858fe65df1cdc008e5fdc74732f33327"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 127,
+    "occurredAt": "2026-12-04T14:21:46.312571Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "builtin:policy-scan",
+      "fallback": false
+    },
+    "prevHash": "7e95a57ec359ff7d19e72fe24d8106ce858fe65df1cdc008e5fdc74732f33327",
+    "hash": "835deaefa912d107784ff4249ddff738ec7b6e61447b30e4df57281f0bf48a1b"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 128,
+    "occurredAt": "2026-12-04T14:21:46.521424Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-violations",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "835deaefa912d107784ff4249ddff738ec7b6e61447b30e4df57281f0bf48a1b",
+    "hash": "80ad5b4c9586bc3f07495f414bf1799ef8aa26f9d594c5986e50d8bd6267bfac"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 129,
+    "occurredAt": "2026-12-04T14:21:46.530170Z",
+    "actor": "agent:builtin:policy-scan",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "policy-report",
+      "sha256": "c6957c358702731813d01ce8b1058896d3ba7172093a83b9330e2bd333a6d430",
+      "version": 1,
+      "artifactId": 74
+    },
+    "prevHash": "80ad5b4c9586bc3f07495f414bf1799ef8aa26f9d594c5986e50d8bd6267bfac",
+    "hash": "e12b580f1ce8eff1cf2c8501438f5c8570a38946bf56edacded749ca426b859c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 130,
+    "occurredAt": "2026-12-04T14:21:46.532937Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "e12b580f1ce8eff1cf2c8501438f5c8570a38946bf56edacded749ca426b859c",
+    "hash": "e1d3bb28a5d34a83c1c34f1c158ed984b3948c59b1807957612d1249c889602f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 131,
+    "occurredAt": "2026-12-04T14:21:46.542272Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "e1d3bb28a5d34a83c1c34f1c158ed984b3948c59b1807957612d1249c889602f",
+    "hash": "b6c5fc2fc1eccbb05eb9e409937577e1dbb78c386ff655a73bd1c7028e60ab4e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 132,
+    "occurredAt": "2026-12-04T14:22:23.436370Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:write-scope",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "b6c5fc2fc1eccbb05eb9e409937577e1dbb78c386ff655a73bd1c7028e60ab4e",
+    "hash": "20f54f30649a7098d6d8217a87cda642d58290db3050d17ab3a40ae759471a0e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 133,
+    "occurredAt": "2026-12-04T14:22:23.437522Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-secrets",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "20f54f30649a7098d6d8217a87cda642d58290db3050d17ab3a40ae759471a0e",
+    "hash": "3e8e0b3eb752816add9038a0f1d97d4b80a51c761e1daf879e4b28ad0c1a6ca1"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 134,
+    "occurredAt": "2026-12-04T14:22:23.438422Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.5706196000000001,
+      "outcome": "SUCCEEDED",
+      "numTurns": 14,
+      "durationMs": 37163,
+      "inputTokens": 354309,
+      "outputTokens": 4121,
+      "promptSha256": "bf82abf189d2c279cfa9e2f30b138ca398fb5a77d1ce7fedf9a88bd007253f1d",
+      "agentDurationMs": 36601
+    },
+    "prevHash": "3e8e0b3eb752816add9038a0f1d97d4b80a51c761e1daf879e4b28ad0c1a6ca1",
+    "hash": "02acc6291b3403120d4cb8a2d20ec592ce4904d1174918493436a880362810ae"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 135,
+    "occurredAt": "2026-12-04T14:22:23.440929Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "docs-report",
+      "sha256": "de40dfab9d8a0c40a8310bf333eda7456e4766f9621f286c69f76a24b4544a47",
+      "version": 1,
+      "artifactId": 79
+    },
+    "prevHash": "02acc6291b3403120d4cb8a2d20ec592ce4904d1174918493436a880362810ae",
+    "hash": "19aaaa21a231abf52d2b9b9a1bf961da515ba4025a34fc88b9f4a874ac4bec30"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 136,
+    "occurredAt": "2026-12-04T14:22:23.442713Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "docs-change-set",
+      "sha256": "a2fa969b48ac10fcd7f4cebc12d98dcc6a5fb4a49c6f920226d7dc38f5fc4252",
+      "version": 1,
+      "artifactId": 80
+    },
+    "prevHash": "19aaaa21a231abf52d2b9b9a1bf961da515ba4025a34fc88b9f4a874ac4bec30",
+    "hash": "10c5c51b3db67959df2070b6f643dd55f68d84e6274b3947edbbfe52e4d33eba"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 137,
+    "occurredAt": "2026-12-04T14:22:23.443530Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "10c5c51b3db67959df2070b6f643dd55f68d84e6274b3947edbbfe52e4d33eba",
+    "hash": "d27dca1d10f336fb36ebad9ec88742527c26967734c744898c31bdee28c22183"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 138,
+    "occurredAt": "2026-12-04T14:22:23.448268Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "d27dca1d10f336fb36ebad9ec88742527c26967734c744898c31bdee28c22183",
+    "hash": "8b55ed989219919e34a12ee47f82b389e777f62b03c4c3b8d5893e91e0b20002"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 139,
+    "occurredAt": "2026-12-04T14:26:28.992943Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:write-scope",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "8b55ed989219919e34a12ee47f82b389e777f62b03c4c3b8d5893e91e0b20002",
+    "hash": "a627cd1eedaf41fcf9886f06052b504f3fbb3fa10a456feee97d4489bdf87b19"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 140,
+    "occurredAt": "2026-12-04T14:26:28.994537Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-secrets",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "a627cd1eedaf41fcf9886f06052b504f3fbb3fa10a456feee97d4489bdf87b19",
+    "hash": "1a375c9efdb2bdb9bb2af24d06c5fc0c36c9d52970420bfc83a8c095297cd77d"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 141,
+    "occurredAt": "2026-12-04T14:26:28.996256Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "builtin:compiles",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "1a375c9efdb2bdb9bb2af24d06c5fc0c36c9d52970420bfc83a8c095297cd77d",
+    "hash": "727941fe62dade69af460dfeeb3c9ce64133f74137db75aaa8d73fcb596874a9"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 142,
+    "occurredAt": "2026-12-04T14:26:28.997325Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 1.858472,
+      "outcome": "SUCCEEDED",
+      "numTurns": 34,
+      "durationMs": 282719,
+      "inputTokens": 1932773,
+      "outputTokens": 31659,
+      "promptSha256": "289ea2d551315b4601e143afb60ced2889e6f4cc2240e00f8e4298578f93f3af",
+      "agentDurationMs": 280357
+    },
+    "prevHash": "727941fe62dade69af460dfeeb3c9ce64133f74137db75aaa8d73fcb596874a9",
+    "hash": "71917fc31f9ff016f0b8a2b223c5165d0c27a64331ed01f2b9856a3be3410d01"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 143,
+    "occurredAt": "2026-12-04T14:26:29.002006Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "tests-report",
+      "sha256": "bc1cf3400c45c7ac782789a41687cf8e518fc35e12c299f98aad9349db99c795",
+      "version": 1,
+      "artifactId": 84
+    },
+    "prevHash": "71917fc31f9ff016f0b8a2b223c5165d0c27a64331ed01f2b9856a3be3410d01",
+    "hash": "4e7a2206a37986c190259204c7291ff18669c2ec07e58b330bd62ca3af067ac2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 144,
+    "occurredAt": "2026-12-04T14:26:29.004713Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "tests-change-set",
+      "sha256": "64a134d4055a50583ce562659f593b8999887361a22451f993b4593686d2403b",
+      "version": 1,
+      "artifactId": 85
+    },
+    "prevHash": "4e7a2206a37986c190259204c7291ff18669c2ec07e58b330bd62ca3af067ac2",
+    "hash": "9881ed4cbcf72a88ae05835804dcc1c120c0995caa75fa8f6abd6462b1b397c8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 145,
+    "occurredAt": "2026-12-04T14:26:29.005648Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "9881ed4cbcf72a88ae05835804dcc1c120c0995caa75fa8f6abd6462b1b397c8",
+    "hash": "02612db9707a108edffb68d3b35da3d0fd6a9f7e4b6ec0fed84e90e084f95ef6"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 146,
+    "occurredAt": "2026-12-04T14:26:29.012917Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "02612db9707a108edffb68d3b35da3d0fd6a9f7e4b6ec0fed84e90e084f95ef6",
+    "hash": "5a90c696c1a2ae518f05179573a74efd413b6b7fd6a5602e472bf82b07af1bdc"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 147,
+    "occurredAt": "2026-12-04T14:26:29.014035Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "5a90c696c1a2ae518f05179573a74efd413b6b7fd6a5602e472bf82b07af1bdc",
+    "hash": "10d42a81aca38c868bb5f0d543c12834f4829e01bbb8f50b4e8edfc73d07e5c8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 148,
+    "occurredAt": "2026-12-04T14:26:29.022507Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "10d42a81aca38c868bb5f0d543c12834f4829e01bbb8f50b4e8edfc73d07e5c8",
+    "hash": "1abef399dab8ba08aa21650ff3844f6f9931f932de0627e931e4761de848b415"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 149,
+    "occurredAt": "2026-12-04T14:26:29.023327Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "builtin:merge",
+      "fallback": false
+    },
+    "prevHash": "1abef399dab8ba08aa21650ff3844f6f9931f932de0627e931e4761de848b415",
+    "hash": "c3fde5fd789daa9caf71c6083fa25de559133467180d42ba0a2069eaa4ee200c"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 150,
+    "occurredAt": "2026-12-04T14:26:29.348420Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "merged-cleanly",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "c3fde5fd789daa9caf71c6083fa25de559133467180d42ba0a2069eaa4ee200c",
+    "hash": "bac74ff718d9dca385283e76fbe76fa10f3bb35b6536647d1c9f92199e37adde"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 151,
+    "occurredAt": "2026-12-04T14:26:29.350539Z",
+    "actor": "agent:builtin:merge",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "merge-result",
+      "sha256": "4a4f5ce023de33235b8206f7b41208f8ce0a722cb4539f460386d55463ab0825",
+      "version": 1,
+      "artifactId": 86
+    },
+    "prevHash": "bac74ff718d9dca385283e76fbe76fa10f3bb35b6536647d1c9f92199e37adde",
+    "hash": "fca7fe26d965ce3aee71a400bb75de9970367120e5c720a03745da29e048e426"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 152,
+    "occurredAt": "2026-12-04T14:26:29.351347Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "fca7fe26d965ce3aee71a400bb75de9970367120e5c720a03745da29e048e426",
+    "hash": "7dcf5bd03c019ea2342e3fb3d48a0d9c09e7f01f2bd4ab1cb052b11b13207c9f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 153,
+    "occurredAt": "2026-12-04T14:26:29.357587Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "join",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "7dcf5bd03c019ea2342e3fb3d48a0d9c09e7f01f2bd4ab1cb052b11b13207c9f",
+    "hash": "2d7545c74f16c0bf071f3ed0d46683fe828a26e7b487f409b66a9c793e8e559b"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 154,
+    "occurredAt": "2026-12-04T14:26:29.358522Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "2d7545c74f16c0bf071f3ed0d46683fe828a26e7b487f409b66a9c793e8e559b",
+    "hash": "9f44c8a59749fa5990787f5c53c9bbe64a50d4e8e760af1a90a5ed8c4cb5609f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 155,
+    "occurredAt": "2026-12-04T14:26:29.365807Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "9f44c8a59749fa5990787f5c53c9bbe64a50d4e8e760af1a90a5ed8c4cb5609f",
+    "hash": "cef02aa74b2a9b8c2397c9bac442c524446e2cf5d77bef12b10e8a52a4e7d045"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 156,
+    "occurredAt": "2026-12-04T14:26:29.366602Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "builtin:mvn-verify",
+      "fallback": false
+    },
+    "prevHash": "cef02aa74b2a9b8c2397c9bac442c524446e2cf5d77bef12b10e8a52a4e7d045",
+    "hash": "39338d3541a4dfc7c539ea1f1d46c1aac69ff828197d26c1af15c56a8cc0c74e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 157,
+    "occurredAt": "2026-12-04T14:26:59.866490Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "build-green",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "39338d3541a4dfc7c539ea1f1d46c1aac69ff828197d26c1af15c56a8cc0c74e",
+    "hash": "22ecaf3f2cfed2ce9fbeca2dc6b81dfda03b19ca77defd49457909367aede6d0"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 158,
+    "occurredAt": "2026-12-04T14:26:59.871398Z",
+    "actor": "agent:builtin:mvn-verify",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "validation-report",
+      "sha256": "9ea04d22d8b9c0f5e4314cc606f9248e40d60143694679651427c459226a1de8",
+      "version": 1,
+      "artifactId": 87
+    },
+    "prevHash": "22ecaf3f2cfed2ce9fbeca2dc6b81dfda03b19ca77defd49457909367aede6d0",
+    "hash": "4db771628537a0e41f06824cf86c2afa5398683b5c18cf7db8ae5b22da783d8a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 159,
+    "occurredAt": "2026-12-04T14:26:59.874286Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "4db771628537a0e41f06824cf86c2afa5398683b5c18cf7db8ae5b22da783d8a",
+    "hash": "fa2fa98ce60cc0d9b395e3465b83880fb48c583cfa882bf97c14fdab8a01b1a7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 160,
+    "occurredAt": "2026-12-04T14:26:59.882753Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "validation",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "fa2fa98ce60cc0d9b395e3465b83880fb48c583cfa882bf97c14fdab8a01b1a7",
+    "hash": "48711745d77f481aa1d16809ffcb3e59f8fd955658f1034ff21d12f3fd9a5d75"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 161,
+    "occurredAt": "2026-12-04T14:26:59.883758Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "48711745d77f481aa1d16809ffcb3e59f8fd955658f1034ff21d12f3fd9a5d75",
+    "hash": "256426764334190dedfef3d0fa5f79c7a4d59a93b976aa35c84a40708ade4722"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 162,
+    "occurredAt": "2026-12-04T14:26:59.893171Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "256426764334190dedfef3d0fa5f79c7a4d59a93b976aa35c84a40708ade4722",
+    "hash": "6c8b408bb77fd8005d72370631242d91606b989bf82a56659dee69cbc4136fc7"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 163,
+    "occurredAt": "2026-12-04T14:26:59.894116Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "6c8b408bb77fd8005d72370631242d91606b989bf82a56659dee69cbc4136fc7",
+    "hash": "7bb7004f43da65d2188c15bec69d27c5cafe19c0e420d8938420d739ef45aec4"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 164,
+    "occurredAt": "2026-12-04T14:28:00.855621Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "build-green",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "7bb7004f43da65d2188c15bec69d27c5cafe19c0e420d8938420d739ef45aec4",
+    "hash": "063b239ae7b7c24cddcc5c85918ecf2514aa33481c1914afca4713c059ae12da"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 165,
+    "occurredAt": "2026-12-04T14:28:00.863092Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy-clean",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "063b239ae7b7c24cddcc5c85918ecf2514aa33481c1914afca4713c059ae12da",
+    "hash": "a417a503afffcdc76823fecc466e196ca2877458a95eb5b8bf099ccbddb046ce"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 166,
+    "occurredAt": "2026-12-04T14:28:00.865600Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:release-checklist",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "a417a503afffcdc76823fecc466e196ca2877458a95eb5b8bf099ccbddb046ce",
+    "hash": "f5ac3399351d6ce3183d7d286285b01c13832cf652f115972d028e5cc6f0e003"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 167,
+    "occurredAt": "2026-12-04T14:28:00.867992Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "gate": "pr-open",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "f5ac3399351d6ce3183d7d286285b01c13832cf652f115972d028e5cc6f0e003",
+    "hash": "2602fb013462310f2a107de612676c660e35577ec8e65f94df6e38a4555188af"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 168,
+    "occurredAt": "2026-12-04T14:28:00.871060Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.5593538000000001,
+      "outcome": "SUCCEEDED",
+      "numTurns": 14,
+      "durationMs": 60969,
+      "inputTokens": 224272,
+      "outputTokens": 6124,
+      "promptSha256": "811d76c477b52468a3bb77c2414c971c1f6811c3d2c630830908bb53f8698387",
+      "agentDurationMs": 55058
+    },
+    "prevHash": "2602fb013462310f2a107de612676c660e35577ec8e65f94df6e38a4555188af",
+    "hash": "84719080bab1cccc0a526612add5d07460b6592bf4d31e516911c0e5db8542b2"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 169,
+    "occurredAt": "2026-12-04T14:28:00.882068Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "release-checklist",
+      "sha256": "d2e9effac047b8c5d6f808f81fde08475038914b2cccef1c7cec129ae139cbbb",
+      "version": 1,
+      "artifactId": 88
+    },
+    "prevHash": "84719080bab1cccc0a526612add5d07460b6592bf4d31e516911c0e5db8542b2",
+    "hash": "2c64e41cd73a60fd5afed8e7629759c8ba8a347304ef005e88ffcf859c69158e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 170,
+    "occurredAt": "2026-12-04T14:28:00.887794Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "risk-summary",
+      "sha256": "2662de87bcb1cd930c2746c1ac4cf0ff7169d0b5bb5b7f84aec4dad9d59fff75",
+      "version": 1,
+      "artifactId": 89
+    },
+    "prevHash": "2c64e41cd73a60fd5afed8e7629759c8ba8a347304ef005e88ffcf859c69158e",
+    "hash": "4c555c6b9da01656ede0f1bac916c3d97a17fcf6fb1e7e00410859227a5f46cf"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 171,
+    "occurredAt": "2026-12-04T14:28:00.892305Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "key": "pull-request",
+      "sha256": "d94939fb01d53b7ee52ce2ff780626d10e7e6b82b3206bb7158213b11fcb4c35",
+      "version": 1,
+      "artifactId": 90
+    },
+    "prevHash": "4c555c6b9da01656ede0f1bac916c3d97a17fcf6fb1e7e00410859227a5f46cf",
+    "hash": "70907a2e73fba302f4d8edc5db8cd71861682f7eb7b0465fa436beda0f4e801a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 172,
+    "occurredAt": "2026-12-04T14:28:00.893758Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "70907a2e73fba302f4d8edc5db8cd71861682f7eb7b0465fa436beda0f4e801a",
+    "hash": "d6f8a3072b6c8e0353ad990f3093832689060889e71c3a4e58d2acd07c2f973f"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 173,
+    "occurredAt": "2026-12-04T14:28:00.911809Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "release-readiness",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "d6f8a3072b6c8e0353ad990f3093832689060889e71c3a4e58d2acd07c2f973f",
+    "hash": "bf7fbe58b03f5277959d8bd5db63808f4577601f9c38482f986cdb5f131b20ed"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 174,
+    "occurredAt": "2026-12-04T14:28:00.913891Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "bf7fbe58b03f5277959d8bd5db63808f4577601f9c38482f986cdb5f131b20ed",
+    "hash": "57dbacaba6740813d85584ef9b60cabc9142fef49e2dec7f3dff865b9c471d00"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 175,
+    "occurredAt": "2026-12-04T14:28:00.932795Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "57dbacaba6740813d85584ef9b60cabc9142fef49e2dec7f3dff865b9c471d00",
+    "hash": "7affe22ae1e200966ba6d2bd9e00f412fb051ab1dfa45bd2f1312d31f94913ac"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 176,
+    "occurredAt": "2026-12-04T14:28:00.934500Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "agent": "none",
+      "fallback": false
+    },
+    "prevHash": "7affe22ae1e200966ba6d2bd9e00f412fb051ab1dfa45bd2f1312d31f94913ac",
+    "hash": "b857f3eef36d3e3fe17ad969d05e52e632862814872554ce56af54d08fcd0cb8"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 177,
+    "occurredAt": "2026-12-04T14:28:01.025699Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "b857f3eef36d3e3fe17ad969d05e52e632862814872554ce56af54d08fcd0cb8",
+    "hash": "c5479902c9366937a985a9b8a7caddaabae7d8d11de9904ea1eb52759c1a496a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 178,
+    "occurredAt": "2026-12-04T14:28:01.028353Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "waiting for a human: APPROVAL"
+    },
+    "prevHash": "c5479902c9366937a985a9b8a7caddaabae7d8d11de9904ea1eb52759c1a496a",
+    "hash": "14b63d96f2be0085e29d88c64a250733e460327f5e570e1098091dddb9a1766b"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 179,
+    "occurredAt": "2026-12-04T14:28:01.029985Z",
+    "actor": "system",
+    "type": "CHECKPOINT_OPENED",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "kind": "APPROVAL",
+      "shownArtifactIds": [
+        51,
+        54,
+        57,
+        58,
+        60,
+        65,
+        66,
+        72,
+        73,
+        74,
+        79,
+        80,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ]
+    },
+    "prevHash": "14b63d96f2be0085e29d88c64a250733e460327f5e570e1098091dddb9a1766b",
+    "hash": "0d94e3ef90a151c4c2b2110b5d557bed7e640bb52ba9b5564b735b15a1cd96aa"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 180,
+    "occurredAt": "2026-12-04T14:28:01.031210Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "0d94e3ef90a151c4c2b2110b5d557bed7e640bb52ba9b5564b735b15a1cd96aa",
+    "hash": "6eb040b1411612e69027bae789aae3790b1531d8bffa3f59eaabcc250ebc6c9b"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 181,
+    "occurredAt": "2026-12-04T14:30:41.096073Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "APPROVED",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "comment": "Approved",
+      "shownArtifactIds": [
+        51,
+        54,
+        57,
+        58,
+        60,
+        65,
+        66,
+        72,
+        73,
+        74,
+        79,
+        80,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ]
+    },
+    "prevHash": "6eb040b1411612e69027bae789aae3790b1531d8bffa3f59eaabcc250ebc6c9b",
+    "hash": "51e61447fda3439a5ff95b0c5dbe7b91091dcd2bd23172850c58245d5306e085"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 182,
+    "occurredAt": "2026-12-04T14:30:41.107061Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "final-approval",
+    "generation": 3,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "AWAITING_APPROVAL",
+      "reason": "approved by human:Jyothi_Mavilla"
+    },
+    "prevHash": "51e61447fda3439a5ff95b0c5dbe7b91091dcd2bd23172850c58245d5306e085",
+    "hash": "d72931e7b256b63b8b87440409963c8a2e7ef96c2530dc1352aa6d7d3c64518e"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 183,
+    "occurredAt": "2026-12-04T14:30:41.145797Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "AWAITING_APPROVAL",
+      "reason": "human decision received"
+    },
+    "prevHash": "d72931e7b256b63b8b87440409963c8a2e7ef96c2530dc1352aa6d7d3c64518e",
+    "hash": "8d5ab384ca73d926dd8e58469db8531a5fd9ca804c9c6df60389a064b921f71a"
+  },
+  {
+    "runId": "855e2d60-76c8-4f59-9ced-147f7db2ecb0",
+    "seq": 184,
+    "occurredAt": "2026-12-04T14:30:41.147183Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "8d5ab384ca73d926dd8e58469db8531a5fd9ca804c9c6df60389a064b921f71a",
+    "hash": "edf5db2403dcf2c8a87f0c62aa5e5f5b3cf20d3e0e28055817ea266232f74946"
+  }
+]

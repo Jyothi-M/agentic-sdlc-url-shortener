@@ -1,0 +1,1992 @@
+[
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 1,
+    "occurredAt": "2026-12-04T12:59:06.305495Z",
+    "actor": "human:mavillajyothi",
+    "type": "RUN_CREATED",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "branch": "sdlc/d386e186-add-qr-code-generation-for",
+      "baseRef": "v1.1-layer1",
+      "workflow": "sdlc",
+      "maxReplans": 3,
+      "maxRetries": 10,
+      "maxAgentCalls": 60,
+      "maxWallTimeMs": 7200000,
+      "workflowSha256": "00a827626db8a45978cf99ac4548dc27d8afa252e2f058c30c6c41f5aa1bdc32",
+      "workflowVersion": 1
+    },
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "5f31abc3a205560caaf25f47e6561819ef85a85a079fad78d41d2ab0aad89783"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 2,
+    "occurredAt": "2026-12-04T12:59:06.325013Z",
+    "actor": "human:mavillajyothi",
+    "type": "ARTIFACT_CREATED",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "key": "requirement",
+      "sha256": "395045174847eeb97dcb7d8da6b861a89a5cf2a2db6d0c959435cef9d6c0f01c",
+      "version": 1,
+      "artifactId": 1
+    },
+    "prevHash": "5f31abc3a205560caaf25f47e6561819ef85a85a079fad78d41d2ab0aad89783",
+    "hash": "e5ef4ab3b9cfc7d347f1e521ca0ccc6507ea38714a125ce0dcb028c6e66ef432"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 3,
+    "occurredAt": "2026-12-04T12:59:06.366596Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "CREATED",
+      "reason": "picked up by the scheduler"
+    },
+    "prevHash": "e5ef4ab3b9cfc7d347f1e521ca0ccc6507ea38714a125ce0dcb028c6e66ef432",
+    "hash": "5cd19fcb783a99fcd5020be802c6881eaec7180a343f152c9eb38eb3d35fc6f4"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 4,
+    "occurredAt": "2026-12-04T12:59:06.369758Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "5cd19fcb783a99fcd5020be802c6881eaec7180a343f152c9eb38eb3d35fc6f4",
+    "hash": "0cf89c964e174d30ae2e4e06514a7a86ba6d994b1be8d92505aec8366a9505b5"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 5,
+    "occurredAt": "2026-12-04T12:59:06.380942Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "0cf89c964e174d30ae2e4e06514a7a86ba6d994b1be8d92505aec8366a9505b5",
+    "hash": "6ee6caed544225e69faa98084bfa7cad2064938a0d205dcc4b1c5bf7d237aa91"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 6,
+    "occurredAt": "2026-12-04T12:59:06.383451Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "6ee6caed544225e69faa98084bfa7cad2064938a0d205dcc4b1c5bf7d237aa91",
+    "hash": "09ce21d4932886df56de05c759ba0ab96a9e4c88822d7747eb2a59e9855796d1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 7,
+    "occurredAt": "2026-12-04T12:59:42.481810Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "requirement-present",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "09ce21d4932886df56de05c759ba0ab96a9e4c88822d7747eb2a59e9855796d1",
+    "hash": "68d22e8449dd311bfffd195e25aa7313ba2037cc61c4342c4591038a7738f7bb"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 8,
+    "occurredAt": "2026-12-04T12:59:42.485637Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:requirement-spec",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "68d22e8449dd311bfffd195e25aa7313ba2037cc61c4342c4591038a7738f7bb",
+    "hash": "ad6bcdebaaa73541eda02fb4302da40dac735c4da9a2c78c37e70fc456a118c1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 9,
+    "occurredAt": "2026-12-04T12:59:42.487645Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "schema-valid:requirement-spec",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "ad6bcdebaaa73541eda02fb4302da40dac735c4da9a2c78c37e70fc456a118c1",
+    "hash": "d4283dbc61775631dbbaf21aebbb7fc0c379df046994a664707fbe857b8cb2f9"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 10,
+    "occurredAt": "2026-12-04T12:59:42.489664Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.31236200000000003,
+      "outcome": "SUCCEEDED",
+      "numTurns": 9,
+      "durationMs": 36111,
+      "inputTokens": 126818,
+      "outputTokens": 3951,
+      "promptSha256": "292dd3033cfa327e6a07a960ffcd093f4c0f25fdbeca61f8fe3f2fde98c6cb21",
+      "agentDurationMs": 35840
+    },
+    "prevHash": "d4283dbc61775631dbbaf21aebbb7fc0c379df046994a664707fbe857b8cb2f9",
+    "hash": "e38c20bc897e1f91a067c186a219847b49df0af584c7514c223e9f843fe7c0c2"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 11,
+    "occurredAt": "2026-12-04T12:59:42.495797Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "requirement-spec",
+      "sha256": "20d0d7f8f3a8ebc7d0ac1164d6697f17afeb0ecd465c2e6efc8b6d4d20b384f4",
+      "version": 1,
+      "artifactId": 2
+    },
+    "prevHash": "e38c20bc897e1f91a067c186a219847b49df0af584c7514c223e9f843fe7c0c2",
+    "hash": "f84b0fca2fb9c5408f8e2db25fef41b150477e362ea5647cd4b2b7db212fe856"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 12,
+    "occurredAt": "2026-12-04T12:59:42.497911Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "f84b0fca2fb9c5408f8e2db25fef41b150477e362ea5647cd4b2b7db212fe856",
+    "hash": "1b4015c5fd885f5167d201cc824c09d01d8e0ec2eac6461c6fa8a6b4bcf47288"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 13,
+    "occurredAt": "2026-12-04T12:59:42.511665Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "1b4015c5fd885f5167d201cc824c09d01d8e0ec2eac6461c6fa8a6b4bcf47288",
+    "hash": "e26c60defc36108aa9f8e7746c82bfbb897b163a315a7ff710f5f4e5879bed42"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 14,
+    "occurredAt": "2026-12-04T12:59:42.513842Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "e26c60defc36108aa9f8e7746c82bfbb897b163a315a7ff710f5f4e5879bed42",
+    "hash": "6a776510553c278e2e9c89ab9f7eeb7af9f8dec12681ba5ec7d8e33f8e205a71"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 15,
+    "occurredAt": "2026-12-04T12:59:42.522580Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "6a776510553c278e2e9c89ab9f7eeb7af9f8dec12681ba5ec7d8e33f8e205a71",
+    "hash": "59111a7350e451e19ff50af23b0791bb7006b9f2100e29c4d2a755a25bccab25"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 16,
+    "occurredAt": "2026-12-04T12:59:42.523785Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "59111a7350e451e19ff50af23b0791bb7006b9f2100e29c4d2a755a25bccab25",
+    "hash": "5f6c2937ed5e0d664fe3d3ae09a7c9db1e19c972b0cd604d8ce9e3c8d6126c5d"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 17,
+    "occurredAt": "2026-12-04T13:00:04.264797Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:ambiguity-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "5f6c2937ed5e0d664fe3d3ae09a7c9db1e19c972b0cd604d8ce9e3c8d6126c5d",
+    "hash": "dee6866fe361e1268bd243f299c71dc9d0dae8bc53aa53b11ef0d9afe0e1c3b1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 18,
+    "occurredAt": "2026-12-04T13:00:04.266853Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.2663924,
+      "outcome": "SUCCEEDED",
+      "numTurns": 5,
+      "durationMs": 21783,
+      "inputTokens": 92966,
+      "outputTokens": 2172,
+      "promptSha256": "6143a7ec4c5a8feedff8e9fec671b8558a140052f5fe7ffe92c8a8a2486aa38b",
+      "agentDurationMs": 21650
+    },
+    "prevHash": "dee6866fe361e1268bd243f299c71dc9d0dae8bc53aa53b11ef0d9afe0e1c3b1",
+    "hash": "b4b79d62bf5811bbcd80351d1ef33c0fa40e0f9aeb417d04aaa9a6070c6331ee"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 19,
+    "occurredAt": "2026-12-04T13:00:04.273076Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "ambiguity-report",
+      "sha256": "206c47f76e6559f0c3500ffefebd93edad1f2be3d8351655b85e3172fa8d0876",
+      "version": 1,
+      "artifactId": 3
+    },
+    "prevHash": "b4b79d62bf5811bbcd80351d1ef33c0fa40e0f9aeb417d04aaa9a6070c6331ee",
+    "hash": "527c21ad0eed070159d2a884e29cc0b120c46730e9ec181e2afb5ff7e313aa33"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 20,
+    "occurredAt": "2026-12-04T13:00:04.274816Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "527c21ad0eed070159d2a884e29cc0b120c46730e9ec181e2afb5ff7e313aa33",
+    "hash": "19077312fe67f3be885c23dbdb9d7afbf6714e973e96f2030b8e54bd5f383be1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 21,
+    "occurredAt": "2026-12-04T13:00:04.282369Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "19077312fe67f3be885c23dbdb9d7afbf6714e973e96f2030b8e54bd5f383be1",
+    "hash": "deb0a505ce98e12d1764e7354eb028876c950fde4abdd5e7fb63ee9df717cc8c"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 22,
+    "occurredAt": "2026-12-04T13:00:04.284341Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "deb0a505ce98e12d1764e7354eb028876c950fde4abdd5e7fb63ee9df717cc8c",
+    "hash": "39d8419920c2ba9ab53731a6e82db2c5957fa1977794ded54ad6750bb76ee525"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 23,
+    "occurredAt": "2026-12-04T13:00:04.294647Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "39d8419920c2ba9ab53731a6e82db2c5957fa1977794ded54ad6750bb76ee525",
+    "hash": "544ba5009fcb57a84a9adaf4849916bb057a24ad8aa739557c75b48670af73d4"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 24,
+    "occurredAt": "2026-12-04T13:00:04.296305Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "544ba5009fcb57a84a9adaf4849916bb057a24ad8aa739557c75b48670af73d4",
+    "hash": "771729e740d58fc0dac8a58e8bfafbbffe71dd87a98b9d8caa4f829f4b3bc88f"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 25,
+    "occurredAt": "2026-12-04T13:00:47.125246Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "no-open-clarifications",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "771729e740d58fc0dac8a58e8bfafbbffe71dd87a98b9d8caa4f829f4b3bc88f",
+    "hash": "8e82b5acfa43a7d94c0a8605aeb0a2a7cd18bf7a3a38510497c731a0f5a0e578"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 26,
+    "occurredAt": "2026-12-04T13:00:47.129470Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:impact-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "8e82b5acfa43a7d94c0a8605aeb0a2a7cd18bf7a3a38510497c731a0f5a0e578",
+    "hash": "d00d1910357634bbebf8bef2f48c1189f2677471a19753fedee5bdddb935a494"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 27,
+    "occurredAt": "2026-12-04T13:00:47.131741Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "schema-valid:impact-report",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "d00d1910357634bbebf8bef2f48c1189f2677471a19753fedee5bdddb935a494",
+    "hash": "e035a767b4f347ee33a26601895b0c02faba6f5dc28fa37e2fac6d1dc51ca401"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 28,
+    "occurredAt": "2026-12-04T13:00:47.133506Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.3395408,
+      "outcome": "SUCCEEDED",
+      "numTurns": 8,
+      "durationMs": 42858,
+      "inputTokens": 137727,
+      "outputTokens": 4548,
+      "promptSha256": "25e23c5b1d82d2314a44cd57652ecb9d74f271a0a3ab3544ee158e8d683586eb",
+      "agentDurationMs": 42697
+    },
+    "prevHash": "e035a767b4f347ee33a26601895b0c02faba6f5dc28fa37e2fac6d1dc51ca401",
+    "hash": "d356c98fe1779aad62f28580119898ae987ccf6e1b59362253cdaec19be263f3"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 29,
+    "occurredAt": "2026-12-04T13:00:47.140433Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "impact-report",
+      "sha256": "db93dedcc26ac0760267d4f0fbc68783d362e2c096d897f3903d338f7614b767",
+      "version": 1,
+      "artifactId": 4
+    },
+    "prevHash": "d356c98fe1779aad62f28580119898ae987ccf6e1b59362253cdaec19be263f3",
+    "hash": "030fa778317b9f7c0a45fb5dac82aacb1a8287447260c3f4779b25e4f2f744be"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 30,
+    "occurredAt": "2026-12-04T13:00:47.151132Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "030fa778317b9f7c0a45fb5dac82aacb1a8287447260c3f4779b25e4f2f744be",
+    "hash": "a66f021bd79eec88facc0d670b8a9d75a899b13bc5945333953fd955a68b1981"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 31,
+    "occurredAt": "2026-12-04T13:00:47.165125Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "a66f021bd79eec88facc0d670b8a9d75a899b13bc5945333953fd955a68b1981",
+    "hash": "fee7d6669f514390b58c7688f688a7da34f965ea6f67109c67314add3b167c77"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 32,
+    "occurredAt": "2026-12-04T13:00:47.168200Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "fee7d6669f514390b58c7688f688a7da34f965ea6f67109c67314add3b167c77",
+    "hash": "bb0d8be2be1b3b5eb6ac94b464579bf6bc4fd1dedf3b892ca68607103b956d04"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 33,
+    "occurredAt": "2026-12-04T13:00:47.182283Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "bb0d8be2be1b3b5eb6ac94b464579bf6bc4fd1dedf3b892ca68607103b956d04",
+    "hash": "bfb45922811ba94b21757a5833137d51014ecf8f20ba51bd56f0a47d35764f5a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 34,
+    "occurredAt": "2026-12-04T13:00:47.183878Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "fallback": false
+    },
+    "prevHash": "bfb45922811ba94b21757a5833137d51014ecf8f20ba51bd56f0a47d35764f5a",
+    "hash": "3f5bb05e8e31563fe05fed1cc91c8a775a897d39f65cb7558203f2f9f7fb4a7e"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 35,
+    "occurredAt": "2026-12-04T13:02:11.363472Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "artifact-present:design-doc",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "3f5bb05e8e31563fe05fed1cc91c8a775a897d39f65cb7558203f2f9f7fb4a7e",
+    "hash": "edfd34d6a4d3efe050aae763e004a74f94d51aee365afb3e624f4337469805bd"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 36,
+    "occurredAt": "2026-12-04T13:02:11.364861Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "AGENT_CALL",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code-analysis",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.5264880000000001,
+      "outcome": "SUCCEEDED",
+      "numTurns": 12,
+      "durationMs": 84242,
+      "inputTokens": 202536,
+      "outputTokens": 9623,
+      "promptSha256": "c8b9208a635b42017d982097693cc8903b6159dc161fd52d34d4986fc7e45e97",
+      "agentDurationMs": 84088
+    },
+    "prevHash": "edfd34d6a4d3efe050aae763e004a74f94d51aee365afb3e624f4337469805bd",
+    "hash": "f732389bff69803bc08f66533e323fbc65d1bab9bc40b40358482a077405c02b"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 37,
+    "occurredAt": "2026-12-04T13:02:11.373511Z",
+    "actor": "agent:claude-code-analysis",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "design-doc",
+      "sha256": "29b8a9c5e76d6409ed1e0918bc024a4fd443dffc45d2924e5c5724867307e517",
+      "version": 1,
+      "artifactId": 5
+    },
+    "prevHash": "f732389bff69803bc08f66533e323fbc65d1bab9bc40b40358482a077405c02b",
+    "hash": "008177fd70f6bd268b79d6d6d2cda091c26d6cb313a3ba01840da6aab6231de9"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 38,
+    "occurredAt": "2026-12-04T13:02:11.374813Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "008177fd70f6bd268b79d6d6d2cda091c26d6cb313a3ba01840da6aab6231de9",
+    "hash": "2450932f4c9be7b8f0123c60c375486bb552ffdb2555b1c45d1bedff6465477e"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 39,
+    "occurredAt": "2026-12-04T13:02:11.428908Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "2450932f4c9be7b8f0123c60c375486bb552ffdb2555b1c45d1bedff6465477e",
+    "hash": "d11c8ff7e325d73dd438b21b2294c59f6d9b4c3aee3af2d3bc240a360965ac3b"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 40,
+    "occurredAt": "2026-12-04T13:02:11.440906Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "d11c8ff7e325d73dd438b21b2294c59f6d9b4c3aee3af2d3bc240a360965ac3b",
+    "hash": "f012ea60cc30a6f6afdee97378ef9acc9a2521c862c78c30cca38b92cf0fe2b3"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 41,
+    "occurredAt": "2026-12-04T13:02:11.444386Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "f012ea60cc30a6f6afdee97378ef9acc9a2521c862c78c30cca38b92cf0fe2b3",
+    "hash": "f4e8fa308fac1782a2f456672cf04e6146eb3875aeb0874eb86bbc6832723613"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 42,
+    "occurredAt": "2026-12-04T13:02:11.445690Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "none",
+      "fallback": false
+    },
+    "prevHash": "f4e8fa308fac1782a2f456672cf04e6146eb3875aeb0874eb86bbc6832723613",
+    "hash": "be9a1e235874f8cb2d25efadcad43f74068346f95dc261a4986686bd21bd3080"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 43,
+    "occurredAt": "2026-12-04T13:02:11.478372Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "be9a1e235874f8cb2d25efadcad43f74068346f95dc261a4986686bd21bd3080",
+    "hash": "bddc97ac4d69fdd292f25b931dc79cdcdc3fa7bf7905d396091eb212d161eebe"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 44,
+    "occurredAt": "2026-12-04T13:02:11.484858Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "waiting for a human: APPROVAL"
+    },
+    "prevHash": "bddc97ac4d69fdd292f25b931dc79cdcdc3fa7bf7905d396091eb212d161eebe",
+    "hash": "9b56114b941e6ce0de8e914e93ec0c6ffcf92364526e0e40d90d05d82d5e21b9"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 45,
+    "occurredAt": "2026-12-04T13:02:11.486490Z",
+    "actor": "system",
+    "type": "CHECKPOINT_OPENED",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "kind": "APPROVAL",
+      "shownArtifactIds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "prevHash": "9b56114b941e6ce0de8e914e93ec0c6ffcf92364526e0e40d90d05d82d5e21b9",
+    "hash": "dc0075dd03ab0a1bde45cdcfe316a581ee3d713bc558ba3ce25eb8ad56e85afe"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 46,
+    "occurredAt": "2026-12-04T13:02:11.487960Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "AWAITING_APPROVAL",
+      "from": "RUNNING",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "dc0075dd03ab0a1bde45cdcfe316a581ee3d713bc558ba3ce25eb8ad56e85afe",
+    "hash": "7d08ceca958c33d4c9349dfa8ee5df521a1099443e38ef1274c88ef791efb272"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 47,
+    "occurredAt": "2026-12-04T13:05:42.406805Z",
+    "actor": "human:Jyothi_Mavilla",
+    "type": "APPROVED",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "comment": "Approved",
+      "shownArtifactIds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "prevHash": "7d08ceca958c33d4c9349dfa8ee5df521a1099443e38ef1274c88ef791efb272",
+    "hash": "20c5bda5f1d5f005ec7ce805fbc8b5fe89cd36ddd420fceb7a91c603d12832e2"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 48,
+    "occurredAt": "2026-12-04T13:05:42.409969Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "AWAITING_APPROVAL",
+      "reason": "approved by human:Jyothi_Mavilla"
+    },
+    "prevHash": "20c5bda5f1d5f005ec7ce805fbc8b5fe89cd36ddd420fceb7a91c603d12832e2",
+    "hash": "69f1978cbf5e550294349fa186c1bbc1a77aae8016eb61f2ac7df4f263e653c2"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 49,
+    "occurredAt": "2026-12-04T13:05:42.413486Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "69f1978cbf5e550294349fa186c1bbc1a77aae8016eb61f2ac7df4f263e653c2",
+    "hash": "3e946140f4d8bef172d2418edb516ddc2254c5dfca0ce677ac912854bfb53318"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 50,
+    "occurredAt": "2026-12-04T13:05:42.429666Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "3e946140f4d8bef172d2418edb516ddc2254c5dfca0ce677ac912854bfb53318",
+    "hash": "889bb06bec2240d018f86728090ffe245f5190b31775b5be64836e51b8c7eb79"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 51,
+    "occurredAt": "2026-12-04T13:05:42.432101Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "889bb06bec2240d018f86728090ffe245f5190b31775b5be64836e51b8c7eb79",
+    "hash": "8fa031e2d2082cb6a90807a3bf21f1f2118a144fd4d12592d2187ee9f4ee9d4b"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 52,
+    "occurredAt": "2026-12-04T13:05:42.434300Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "AWAITING_APPROVAL",
+      "reason": "derived from stage states"
+    },
+    "prevHash": "8fa031e2d2082cb6a90807a3bf21f1f2118a144fd4d12592d2187ee9f4ee9d4b",
+    "hash": "1b92d9176fd529f94536f26c2d8877620ca496e5e6870820e8ba0f949d44cb25"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 53,
+    "occurredAt": "2026-12-04T13:07:46.944925Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "design-approved-or-skipped",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "1b92d9176fd529f94536f26c2d8877620ca496e5e6870820e8ba0f949d44cb25",
+    "hash": "ef009e54edf1d2d978cf05a7799fd0c1d90923a093a2794e1b0cea00586a1bbc"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 54,
+    "occurredAt": "2026-12-04T13:07:46.946762Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "worktree-clean",
+      "hard": false,
+      "phase": "entry",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "ef009e54edf1d2d978cf05a7799fd0c1d90923a093a2794e1b0cea00586a1bbc",
+    "hash": "6a31cd015cb38b76f7746c4b2a72a690fd8a6e3bee1d1c7adf00db9e0c6868fb"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 55,
+    "occurredAt": "2026-12-04T13:07:46.947690Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:allowed-paths",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "6a31cd015cb38b76f7746c4b2a72a690fd8a6e3bee1d1c7adf00db9e0c6868fb",
+    "hash": "655d87a4639a8ee35664ef65e7339e75e3ff7b45eab4781df153d87449c03301"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 56,
+    "occurredAt": "2026-12-04T13:07:46.948568Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-applied-migration-edits",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "655d87a4639a8ee35664ef65e7339e75e3ff7b45eab4781df153d87449c03301",
+    "hash": "00d3ebbcae20f824fb030119b3836fe747c2c56c27452ba937e5ed52cb18b0b8"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 57,
+    "occurredAt": "2026-12-04T13:07:46.949367Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-secrets",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "00d3ebbcae20f824fb030119b3836fe747c2c56c27452ba937e5ed52cb18b0b8",
+    "hash": "ed0618b8a2852bfb06156975154e8505c77c4f236feb794a3c72b39aa0b882d4"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 58,
+    "occurredAt": "2026-12-04T13:07:46.950249Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:max-diff-size",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "ed0618b8a2852bfb06156975154e8505c77c4f236feb794a3c72b39aa0b882d4",
+    "hash": "24d16ca8f04b47ef2f4d67a14eff9102fe8d501c6f7e83739f0f40c7c3601061"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 59,
+    "occurredAt": "2026-12-04T13:07:46.951066Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "builtin:compiles",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "24d16ca8f04b47ef2f4d67a14eff9102fe8d501c6f7e83739f0f40c7c3601061",
+    "hash": "f4f4fd61ac45882c29023812cd47b4802c81fafeb7dcf96f653f0faeea33bc0f"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 60,
+    "occurredAt": "2026-12-04T13:07:46.951850Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.9207536,
+      "outcome": "SUCCEEDED",
+      "numTurns": 35,
+      "durationMs": 124565,
+      "inputTokens": 809185,
+      "outputTokens": 14225,
+      "promptSha256": "b36fae66df369bec43841f86707bfaeae2ae1bb5e5d6215263c5979a2478ae19",
+      "agentDurationMs": 122166
+    },
+    "prevHash": "f4f4fd61ac45882c29023812cd47b4802c81fafeb7dcf96f653f0faeea33bc0f",
+    "hash": "6f7b5201c55a680c7d8f21d4944b082ace98269d84e27308e9a129eeb5605f97"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 61,
+    "occurredAt": "2026-12-04T13:07:46.955803Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "implementation-report",
+      "sha256": "3c1f81a4def2c60b2ed9fbaa872dfcefae8255b22707d3a571cc890bb41b06de",
+      "version": 1,
+      "artifactId": 6
+    },
+    "prevHash": "6f7b5201c55a680c7d8f21d4944b082ace98269d84e27308e9a129eeb5605f97",
+    "hash": "d212bc936ebf3e7894100071097560f90300bac87143be7827efbe0937b245c2"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 62,
+    "occurredAt": "2026-12-04T13:07:46.957941Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "implementation-change-set",
+      "sha256": "bdcc591bc3ca7d13653a7039f101db82614a8fc3cdf6a23622e51704ad3dc11c",
+      "version": 1,
+      "artifactId": 7
+    },
+    "prevHash": "d212bc936ebf3e7894100071097560f90300bac87143be7827efbe0937b245c2",
+    "hash": "b91604d93f5285731ca22096ee9f20e876fa935089b36f8d42528b8432dea99d"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 63,
+    "occurredAt": "2026-12-04T13:07:46.958880Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "b91604d93f5285731ca22096ee9f20e876fa935089b36f8d42528b8432dea99d",
+    "hash": "8eb9c80d914c6719e187f03c3104127c788e4282de69637bbbc2fc5cbf0c950e"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 64,
+    "occurredAt": "2026-12-04T13:07:46.964336Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "8eb9c80d914c6719e187f03c3104127c788e4282de69637bbbc2fc5cbf0c950e",
+    "hash": "a7a4fdb2deaa7f9069dd92922361daf5a5e06bfdbbe676571dfc650e3609a533"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 65,
+    "occurredAt": "2026-12-04T13:07:46.965370Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "a7a4fdb2deaa7f9069dd92922361daf5a5e06bfdbbe676571dfc650e3609a533",
+    "hash": "b337d695797b7e89e0771a8c5795bdf1f153e9f92a1d12b32371f5baca19d50b"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 66,
+    "occurredAt": "2026-12-04T13:07:46.966226Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "b337d695797b7e89e0771a8c5795bdf1f153e9f92a1d12b32371f5baca19d50b",
+    "hash": "74dd52d50531d21f9ac2987b68302f5945bb4a906f3bb3c96ab7e3f8afee4a96"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 67,
+    "occurredAt": "2026-12-04T13:07:46.966961Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "PENDING",
+      "reason": "dependencies satisfied"
+    },
+    "prevHash": "74dd52d50531d21f9ac2987b68302f5945bb4a906f3bb3c96ab7e3f8afee4a96",
+    "hash": "77017481cf48c6f6035866047e6e40e4929143742dafffd728be8d8dcc31bf17"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 68,
+    "occurredAt": "2026-12-04T13:07:46.974516Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "77017481cf48c6f6035866047e6e40e4929143742dafffd728be8d8dcc31bf17",
+    "hash": "05e91794c5bb1e75020f429de01faa28baef5b65a2e81c2bc0b9036ff2de9d9c"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 69,
+    "occurredAt": "2026-12-04T13:07:46.975559Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "05e91794c5bb1e75020f429de01faa28baef5b65a2e81c2bc0b9036ff2de9d9c",
+    "hash": "acc15e3e980eec013f3432ee94c9a669adf05802c9168d7aa546bc63b7473c1d"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 70,
+    "occurredAt": "2026-12-04T13:07:46.977571Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "acc15e3e980eec013f3432ee94c9a669adf05802c9168d7aa546bc63b7473c1d",
+    "hash": "d61ef8aabd2de5993d2a5bbaf089f9a48729353598b92084570ffffe4f7bc5ac"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 71,
+    "occurredAt": "2026-12-04T13:07:46.978311Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "d61ef8aabd2de5993d2a5bbaf089f9a48729353598b92084570ffffe4f7bc5ac",
+    "hash": "a80f8ebb4cdc8f19313d0cc9eb4116af389eee980a7d26c44c0b94b7c5b7d9f2"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 72,
+    "occurredAt": "2026-12-04T13:07:46.980408Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 1 dispatched"
+    },
+    "prevHash": "a80f8ebb4cdc8f19313d0cc9eb4116af389eee980a7d26c44c0b94b7c5b7d9f2",
+    "hash": "c0ea9fe4a916691e371a2c82c519299f6514131a07f5a8465c872f2d87dd531a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 73,
+    "occurredAt": "2026-12-04T13:07:46.981148Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "builtin:policy-scan",
+      "fallback": false
+    },
+    "prevHash": "c0ea9fe4a916691e371a2c82c519299f6514131a07f5a8465c872f2d87dd531a",
+    "hash": "47deafa1a24ae17212cb3473dd4af406540fe927faf7a015f2ea622ae26debbe"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 74,
+    "occurredAt": "2026-12-04T13:07:47.231505Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-violations",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "47deafa1a24ae17212cb3473dd4af406540fe927faf7a015f2ea622ae26debbe",
+    "hash": "b406900a73dd9d80934efffbb20deadfbbbf38d873de8bfb3f84bcec373ae962"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 75,
+    "occurredAt": "2026-12-04T13:07:47.239040Z",
+    "actor": "agent:builtin:policy-scan",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "policy-report",
+      "sha256": "014e4d8a07381cb3d16f2b621e340f1c0c57eb27337544f3742d8ea697bb230f",
+      "version": 1,
+      "artifactId": 8
+    },
+    "prevHash": "b406900a73dd9d80934efffbb20deadfbbbf38d873de8bfb3f84bcec373ae962",
+    "hash": "5386f754f90ac1879879dad37a0cbe9b7353d5fb82c98f4527e6f57e1d222da4"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 76,
+    "occurredAt": "2026-12-04T13:07:47.240646Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "5386f754f90ac1879879dad37a0cbe9b7353d5fb82c98f4527e6f57e1d222da4",
+    "hash": "14677b68cba10f768a62ddbf219d54b952d9d6842bb5bab31c2d483669276eb7"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 77,
+    "occurredAt": "2026-12-04T13:07:47.248281Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "14677b68cba10f768a62ddbf219d54b952d9d6842bb5bab31c2d483669276eb7",
+    "hash": "aef9a279dbd766484805c2e900366c16c579b4b826f638eade594c741227be36"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 78,
+    "occurredAt": "2026-12-04T13:08:17.910446Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:write-scope",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "aef9a279dbd766484805c2e900366c16c579b4b826f638eade594c741227be36",
+    "hash": "a1910331e2f061d26d87be31c48feb0dbadc5044b1e80029c5adb3076b201686"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 79,
+    "occurredAt": "2026-12-04T13:08:17.911564Z",
+    "actor": "system",
+    "type": "GATE_RESULT",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "gate": "policy:no-secrets",
+      "hard": false,
+      "phase": "exit",
+      "passed": true,
+      "findings": []
+    },
+    "prevHash": "a1910331e2f061d26d87be31c48feb0dbadc5044b1e80029c5adb3076b201686",
+    "hash": "2486955dd8cc3e62f43ea17457d9fee05ca8345c3a5b59c9135405cace99ef8a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 80,
+    "occurredAt": "2026-12-04T13:08:17.912292Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.454944,
+      "outcome": "SUCCEEDED",
+      "numTurns": 12,
+      "durationMs": 30966,
+      "inputTokens": 194559,
+      "outputTokens": 3394,
+      "promptSha256": "c156ddb9fdebe2acebef5586e1a8a24d557c3c153cf34edf158ace835b6398fb",
+      "agentDurationMs": 30472
+    },
+    "prevHash": "2486955dd8cc3e62f43ea17457d9fee05ca8345c3a5b59c9135405cace99ef8a",
+    "hash": "7609bf1e1eefafedc776967c0bd48cae264f1b9f52467bf715b230edc36c9ed6"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 81,
+    "occurredAt": "2026-12-04T13:08:17.914607Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "docs-report",
+      "sha256": "2f0177d0eed1c5bac9ad9c32d6f2ab1c5673196d6eb32ae712dea08a4b6295b3",
+      "version": 1,
+      "artifactId": 9
+    },
+    "prevHash": "7609bf1e1eefafedc776967c0bd48cae264f1b9f52467bf715b230edc36c9ed6",
+    "hash": "0039af5b4a63174c009ea90f2724ba11deb326d5927a08194a4a500af1f5cf23"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 82,
+    "occurredAt": "2026-12-04T13:08:17.916743Z",
+    "actor": "agent:claude-code",
+    "type": "ARTIFACT_CREATED",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "key": "docs-change-set",
+      "sha256": "c771d150f610c75c6a66a83a148b230e58ce5546c399639888573f1a731438c2",
+      "version": 1,
+      "artifactId": 10
+    },
+    "prevHash": "0039af5b4a63174c009ea90f2724ba11deb326d5927a08194a4a500af1f5cf23",
+    "hash": "1d998f9594814f170bc82cc2b41fb16b4de767b6ef2a4cc885b147308557b743"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 83,
+    "occurredAt": "2026-12-04T13:08:17.917633Z",
+    "actor": "system",
+    "type": "ATTEMPT_SUCCEEDED",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "outcome": "SUCCEEDED"
+    },
+    "prevHash": "1d998f9594814f170bc82cc2b41fb16b4de767b6ef2a4cc885b147308557b743",
+    "hash": "524debf3704deb053ba2d3daf88f167532cf917871a8ae07d68a5758cbccd222"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 84,
+    "occurredAt": "2026-12-04T13:08:17.923257Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "SUCCEEDED",
+      "from": "RUNNING",
+      "reason": "exit gates passed"
+    },
+    "prevHash": "524debf3704deb053ba2d3daf88f167532cf917871a8ae07d68a5758cbccd222",
+    "hash": "8832a827836f470e1aafee8850e0b4587ba3a6f2a34fc4d5a4acd24a9406cddd"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 85,
+    "occurredAt": "2026-12-04T13:09:25.632130Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "costUsd": 0.8404340000000001,
+      "outcome": "FAILED",
+      "numTurns": 16,
+      "durationMs": 98681,
+      "inputTokens": 736332,
+      "outputTokens": 11333,
+      "promptSha256": "75e4e730e108deaf1dfb374561054adef612d4160c85c1423db0762e9300260b",
+      "agentDurationMs": 98394
+    },
+    "prevHash": "8832a827836f470e1aafee8850e0b4587ba3a6f2a34fc4d5a4acd24a9406cddd",
+    "hash": "4935cd7cb2b108eb092ec66a695df254c1056fcb7d37292c872b14983b80d286"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 86,
+    "occurredAt": "2026-12-04T13:09:25.636818Z",
+    "actor": "system",
+    "type": "ATTEMPT_FAILED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 1,
+    "payload": {
+      "hard": false,
+      "reason": "Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits",
+      "findings": [],
+      "retryable": true
+    },
+    "prevHash": "4935cd7cb2b108eb092ec66a695df254c1056fcb7d37292c872b14983b80d286",
+    "hash": "8f2ff46e0fcda5b1aad5c68434bf1fb7b4b9b00da6d2464f6ed695104b571b3d"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 87,
+    "occurredAt": "2026-12-04T13:09:25.658012Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "RUNNING",
+      "reason": "retry 2/3 after PT2.316S"
+    },
+    "prevHash": "8f2ff46e0fcda5b1aad5c68434bf1fb7b4b9b00da6d2464f6ed695104b571b3d",
+    "hash": "b5f8e0552d16c3fb5a0c87d8615cab40a560fe3bebd9ee632c19fdd56e65d3de"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 88,
+    "occurredAt": "2026-12-04T13:09:28.872264Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 2 dispatched"
+    },
+    "prevHash": "b5f8e0552d16c3fb5a0c87d8615cab40a560fe3bebd9ee632c19fdd56e65d3de",
+    "hash": "8431b2bdc11bd923d8dbd30b9304b94f5657c6db9c2dae11fb01395728960f26"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 89,
+    "occurredAt": "2026-12-04T13:09:28.875834Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 2,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "8431b2bdc11bd923d8dbd30b9304b94f5657c6db9c2dae11fb01395728960f26",
+    "hash": "7b399e26cb2b46f55ae2fd30522731676021cb6d21a3c28c82b3f70708ced9d1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 90,
+    "occurredAt": "2026-12-04T13:09:30.361179Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 2,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-code",
+      "costUsd": 0.0,
+      "outcome": "FAILED",
+      "numTurns": 1,
+      "durationMs": 1500,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "promptSha256": "bc06b76eff5b589ed9a0f32ded24619ce1ba317d58cd50712d06429d70dac3e3",
+      "agentDurationMs": 1188
+    },
+    "prevHash": "7b399e26cb2b46f55ae2fd30522731676021cb6d21a3c28c82b3f70708ced9d1",
+    "hash": "8add1dfeabdf97e2da4c3d13ee0509a0dc42872330d1d7395cbc72a769d26218"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 91,
+    "occurredAt": "2026-12-04T13:09:30.362407Z",
+    "actor": "system",
+    "type": "ATTEMPT_FAILED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 2,
+    "payload": {
+      "hard": false,
+      "reason": "Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits",
+      "findings": [],
+      "retryable": true
+    },
+    "prevHash": "8add1dfeabdf97e2da4c3d13ee0509a0dc42872330d1d7395cbc72a769d26218",
+    "hash": "f2f7a642384ab414806d3ac9c162842992134d25f3c1d0c0216e640a0f9c03bf"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 92,
+    "occurredAt": "2026-12-04T13:09:30.365028Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "READY",
+      "from": "RUNNING",
+      "reason": "retry 3/3 after PT4.448S"
+    },
+    "prevHash": "f2f7a642384ab414806d3ac9c162842992134d25f3c1d0c0216e640a0f9c03bf",
+    "hash": "cc543d6a435d7a549c424031743a9d7015192d4de0df782a40ba7d567a723a4a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 93,
+    "occurredAt": "2026-12-04T13:09:35.254394Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "RUNNING",
+      "from": "READY",
+      "reason": "attempt 3 dispatched"
+    },
+    "prevHash": "cc543d6a435d7a549c424031743a9d7015192d4de0df782a40ba7d567a723a4a",
+    "hash": "4ed6d53eb11ec789f685bcad366774a4abfd04010707d2f405f3cdc06e44881e"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 94,
+    "occurredAt": "2026-12-04T13:09:35.259980Z",
+    "actor": "system",
+    "type": "ATTEMPT_STARTED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 3,
+    "payload": {
+      "agent": "claude-code",
+      "fallback": false
+    },
+    "prevHash": "4ed6d53eb11ec789f685bcad366774a4abfd04010707d2f405f3cdc06e44881e",
+    "hash": "e65154dfb14b55dbe25651ac4f342be7fca56e693af403d83467aa94ff876202"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 95,
+    "occurredAt": "2026-12-04T13:09:36.587898Z",
+    "actor": "agent:claude-code",
+    "type": "AGENT_CALL",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 3,
+    "payload": {
+      "agent": "claude-code",
+      "model": "claude-code",
+      "costUsd": 0.0,
+      "outcome": "FAILED",
+      "numTurns": 1,
+      "durationMs": 1338,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "promptSha256": "26ac6daed8dca8396bf4691c5cfe1f97064c926bddfaf615ab007225fa26adb1",
+      "agentDurationMs": 1109
+    },
+    "prevHash": "e65154dfb14b55dbe25651ac4f342be7fca56e693af403d83467aa94ff876202",
+    "hash": "77f1b9b7bcaa5bca808dbdec8b24b621980e6a3931d7731422b220a4661d6a6f"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 96,
+    "occurredAt": "2026-12-04T13:09:36.591055Z",
+    "actor": "system",
+    "type": "ATTEMPT_FAILED",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": 3,
+    "payload": {
+      "hard": false,
+      "reason": "Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits",
+      "findings": [],
+      "retryable": true
+    },
+    "prevHash": "77f1b9b7bcaa5bca808dbdec8b24b621980e6a3931d7731422b220a4661d6a6f",
+    "hash": "b1ffcd24b9c7d09815a5a750e64dd5a5e6c33bb8163aeec0b8b391c1a7c1afe9"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 97,
+    "occurredAt": "2026-12-04T13:09:36.596345Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "FAILED",
+      "from": "RUNNING",
+      "reason": "Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits"
+    },
+    "prevHash": "b1ffcd24b9c7d09815a5a750e64dd5a5e6c33bb8163aeec0b8b391c1a7c1afe9",
+    "hash": "e3023028c31617206eb77f18769f8631eeec543f5e2e8981aa0769b97f14d47a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 98,
+    "occurredAt": "2026-12-04T13:09:36.601027Z",
+    "actor": "system",
+    "type": "TERMINATION_STARTED",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "reason": "tests failed: Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits",
+      "outcome": "FAILED"
+    },
+    "prevHash": "e3023028c31617206eb77f18769f8631eeec543f5e2e8981aa0769b97f14d47a",
+    "hash": "cf0cb71b9feee682f401054b9db398c2d35da2f3ab3540881bec2f9635c7faf1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 99,
+    "occurredAt": "2026-12-04T13:09:36.831053Z",
+    "actor": "system",
+    "type": "COMPENSATION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "ok": true,
+      "error": null,
+      "tries": 1,
+      "action": "drop-worktree"
+    },
+    "prevHash": "cf0cb71b9feee682f401054b9db398c2d35da2f3ab3540881bec2f9635c7faf1",
+    "hash": "c85217a578ba75a2ea0a8e8e89d4c5050ff38c7f4d03852106ae2b8cf2af4f29"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 100,
+    "occurredAt": "2026-12-04T13:09:37.033578Z",
+    "actor": "system",
+    "type": "COMPENSATION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "ok": true,
+      "error": null,
+      "tries": 1,
+      "action": "drop-worktree"
+    },
+    "prevHash": "c85217a578ba75a2ea0a8e8e89d4c5050ff38c7f4d03852106ae2b8cf2af4f29",
+    "hash": "56ba9f7b13b0cc01d0bc067c93aae809d7797bc7dac2196623993c7644368189"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 101,
+    "occurredAt": "2026-12-04T13:09:37.170807Z",
+    "actor": "system",
+    "type": "COMPENSATION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "ok": true,
+      "error": null,
+      "tries": 1,
+      "action": "reset-worktree"
+    },
+    "prevHash": "56ba9f7b13b0cc01d0bc067c93aae809d7797bc7dac2196623993c7644368189",
+    "hash": "07e272da3932034b73a0d75856752a41794693340d4acd1e6fe3b9487aff37e1"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 102,
+    "occurredAt": "2026-12-04T13:09:37.185078Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "policy-scan",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "07e272da3932034b73a0d75856752a41794693340d4acd1e6fe3b9487aff37e1",
+    "hash": "4f93d027eaaa1f4362f6ef49aaa399e4d9ccd41e8f4e8fc4bfa26812eebc9262"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 103,
+    "occurredAt": "2026-12-04T13:09:37.185903Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "docs",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "4f93d027eaaa1f4362f6ef49aaa399e4d9ccd41e8f4e8fc4bfa26812eebc9262",
+    "hash": "cefaf6b33b88d750705ee7144ab3103821368c68902ec336c8564f3d5cf44c2a"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 104,
+    "occurredAt": "2026-12-04T13:09:37.186710Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "tests",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "FAILED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "cefaf6b33b88d750705ee7144ab3103821368c68902ec336c8564f3d5cf44c2a",
+    "hash": "4213243d80ca8263ee6b8c6998a40c7b271bf7793318f892c259e89d7a987736"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 105,
+    "occurredAt": "2026-12-04T13:09:37.187403Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "implementation",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "4213243d80ca8263ee6b8c6998a40c7b271bf7793318f892c259e89d7a987736",
+    "hash": "77dae5ff8019880f2ebb6147ebc9ea35e8d8d5078a67f7a97acac7d09244cadc"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 106,
+    "occurredAt": "2026-12-04T13:09:37.188166Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design-approval",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "77dae5ff8019880f2ebb6147ebc9ea35e8d8d5078a67f7a97acac7d09244cadc",
+    "hash": "6729aeb3d1f60bd81bbf924d24758c1663122639524117ba89fdf0ecdf538ac3"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 107,
+    "occurredAt": "2026-12-04T13:09:37.188754Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "design",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "6729aeb3d1f60bd81bbf924d24758c1663122639524117ba89fdf0ecdf538ac3",
+    "hash": "a82e35f3ced2d1deadb0f8080d72c70c943dbf9044d10dac7c741b9da6c23ff4"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 108,
+    "occurredAt": "2026-12-04T13:09:37.189441Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "impact-analysis",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "a82e35f3ced2d1deadb0f8080d72c70c943dbf9044d10dac7c741b9da6c23ff4",
+    "hash": "827aca335f20a06d8fd8012f1e339ec164e5a6514bc1ac62074c9cfb1bee1501"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 109,
+    "occurredAt": "2026-12-04T13:09:37.190248Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "ambiguity-check",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "827aca335f20a06d8fd8012f1e339ec164e5a6514bc1ac62074c9cfb1bee1501",
+    "hash": "753d82ad37d1e7a21e776602132353ccb79c81b36fe68a623739b8f08d8cb4ed"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 110,
+    "occurredAt": "2026-12-04T13:09:37.191044Z",
+    "actor": "system",
+    "type": "STAGE_TRANSITION",
+    "stageId": "intake",
+    "generation": 1,
+    "attempt": null,
+    "payload": {
+      "to": "ROLLED_BACK",
+      "from": "SUCCEEDED",
+      "reason": "rollback complete"
+    },
+    "prevHash": "753d82ad37d1e7a21e776602132353ccb79c81b36fe68a623739b8f08d8cb4ed",
+    "hash": "9f5e5be0b57485618569d1a4b77776d37687897f36d7cffe9185c807e8f34692"
+  },
+  {
+    "runId": "d386e186-6689-4122-b9dd-5477ff87fc83",
+    "seq": 111,
+    "occurredAt": "2026-12-04T13:09:37.191887Z",
+    "actor": "system",
+    "type": "RUN_TRANSITION",
+    "stageId": null,
+    "generation": null,
+    "attempt": null,
+    "payload": {
+      "to": "FAILED",
+      "from": "RUNNING",
+      "reason": "tests failed: Claude Code failed (exit 1, success): You've hit your 5-hour limit · resets 10:20am (America/Chicago) · out of usage credits"
+    },
+    "prevHash": "9f5e5be0b57485618569d1a4b77776d37687897f36d7cffe9185c807e8f34692",
+    "hash": "ab5aca4d5fe6432aaeeb06cafadea6a9ab0fb6013e4010f255a4f6bf5890e655"
+  }
+]
