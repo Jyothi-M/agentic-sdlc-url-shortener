@@ -25,14 +25,14 @@ flowchart LR
     subgraph app["Spring Boot app"]
         rl["RateLimitInterceptor<br/>(POST /api/v1/links only)"]
         links["LinkController<br/>create, details"]
-        redirect["RedirectController<br/>GET /{code} → 302"]
+        redirect["RedirectController<br/>GET /{code} → 302 (410 if expired)"]
         stats["ClickStatsController<br/>stats"]
         lookup["LinkLookup<br/>@Cacheable"]
         publisher["ClickPublisher<br/>hashes IP (HMAC)"]
         listener["ClickEventListener<br/>@Async"]
     end
 
-    redis[("Redis<br/>link:&lt;code&gt; → JSON")]
+    redis[("Redis<br/>link:v2:&lt;code&gt; → JSON")]
     pg[("PostgreSQL<br/>url_mapping, click_event")]
 
     client -- "POST /api/v1/links" --> rl --> links --> pg
@@ -46,7 +46,7 @@ flowchart LR
     listener -- "INSERT click_event" --> pg
 ```
 
-- **Hot path:** a redirect checks Redis first. On a miss it reads Postgres and caches the result for 24 h. Unknown codes are never cached.
+- **Hot path:** a redirect checks Redis first. On a miss it reads Postgres and caches the result for 24 h (less if the link expires sooner). Unknown codes are never cached. Expiry is re-checked on every lookup, cached or not, so an expired link returns `410` and records no click.
 - **Async click path:** a redirect publishes an in-process event carrying the already hashed IP. An `@Async` listener saves it, and failures there are logged and dropped. The redirect never waits for analytics and can't be failed by it.
 - **Packages** are organised by feature: `link/` (create, resolve, redirect), `analytics/` (clicks, stats) and `common/` (errors, rate limiting, caching, IP hashing, config). `link/` never depends on `analytics/`, and `common/` depends on neither.
 
@@ -118,6 +118,9 @@ Errors are [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807) problem details (`
 curl -H 'Content-Type: application/json' -d '{"url":"ftp://example.com"}' http://localhost:8080/api/v1/links
 # 400 {"type":"about:blank","title":"Invalid URL","status":400,"detail":"URL must be absolute and use http or https.","instance":"/api/v1/links"}
 
+curl -H 'Content-Type: application/json' -d '{"url":"https://example.com","expiresAt":"2020-01-01T00:00:00Z"}' http://localhost:8080/api/v1/links
+# 400 {"type":"about:blank","title":"Invalid expiry","status":400,"detail":"expiresAt must be in the future.","instance":"/api/v1/links"}
+
 curl http://localhost:8080/NoSuch1
 # 404 {"type":"about:blank","title":"Link not found","status":404,"detail":"No link found for short code 'NoSuch1'.","instance":"/NoSuch1"}
 
@@ -130,8 +133,9 @@ curl http://localhost:8080/NoSuch1
 
 | Status | When |
 |---|---|
-| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Also malformed JSON or a missing `url` (with a per-field `errors` map). |
+| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Invalid expiry: `expiresAt` without an offset or unparseable, at or before now, or beyond now + `app.link-expiry.max-horizon`. Also malformed JSON or a missing `url` (with a per-field `errors` map). |
 | `404` | Unknown short code (redirect, details, stats). |
+| `410` | Redirect (`GET`/`HEAD`) to an expired link (now ≥ `expiresAt`). No `Location`, no click recorded. Details and stats still return `200` with `expired: true`. |
 | `429` | Link creation rate limit exceeded; see `Retry-After`. |
 | `503` | No unique short code after 3 attempts (astronomically rare); safe to retry. |
 
