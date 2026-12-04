@@ -4,8 +4,8 @@ An agentic SDLC orchestrator. It takes a plain-English requirement and drives it
 in a **draft pull request that changes only `service/**`**. Agents do the work; humans approve at checkpoints and
 merge.
 
-> **Status:** design and scaffold. The engine is not implemented yet; the app starts, connects to Postgres and
-> reports health.
+> **Status:** the engine core runs end to end with scripted fake agents and an in-memory workspace. Real headless
+> Claude Code agents and real git/GitHub come next.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the design, with diagrams of the DAG and state machines.
 - [REQUIREMENTS.md](REQUIREMENTS.md): each assignment requirement and how it's met.

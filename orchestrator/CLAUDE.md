@@ -30,7 +30,9 @@ Read first:
 - `REQUIREMENTS.md`: each assignment requirement and how it's met.
 - `src/main/resources/workflows/sdlc.yml`: the DAG.
 
-**Status:** design + scaffold only. No engine code or Flyway migrations yet.
+**Status:** engine core implemented (workflow, scheduler, failure handling, safe-stop, re-plan, gates/policies,
+approvals, audit, metrics, report, API) with `FakeAgent` and `FakeWorkspace`. Real headless Claude Code agents
+and real git/GitHub come next.
 
 ## Tech stack
 
@@ -40,7 +42,8 @@ Read first:
 - Micrometer (Actuator) for metrics
 - springdoc-openapi for API docs
 - **Testcontainers** for integration tests (real Postgres; no H2)
-- Agents: Claude API (analysis stages), headless Claude Code `claude -p` (code changes); fakes in tests
+- Agents: **headless Claude Code (`claude -p`) for every model stage**, no Claude API and no API-key dependency;
+  `FakeAgent`/`FakeWorkspace` selected by `app.agents.provider` / `app.workspace.provider` (`fake` for now)
 
 ## Commands
 
@@ -59,7 +62,7 @@ Swagger UI: `http://localhost:8081/swagger-ui.html` · OpenAPI JSON: `/v3/api-do
 com.jyothi.orchestrator
 ├── workflow/   YAML DAG definition + startup validation
 ├── run/        engine: state machines, scheduler, re-plan, retry/fallback/rollback, safe-stop, run API
-├── agent/      Agent, StageContext, AgentResult; Claude API, Claude Code, built-in agents
+├── agent/      Agent, StageContext, AgentResult; headless Claude Code, built-in agents, fakes
 ├── gate/       entry/exit gate framework
 ├── policy/     guardrails, implemented as gates
 ├── artifact/   versioned artifacts (content hash), decisions, lineage
@@ -103,7 +106,7 @@ Rules:
 - **Never edit an applied Flyway migration.** Add a new `V<n>__description.sql` in `src/main/resources/db/migration/`.
 - **Every engine behaviour gets a test.** Use unit tests for transition tables, validation, policies and hashing.
   Use Testcontainers ITs that drive whole runs with **scripted fake agents** against a throwaway git repo.
-  Never call the real Claude API or GitHub in tests.
+  Never call real Claude Code or GitHub in tests.
 - **Time:** use the injected `Clock` for all time (backoff, budgets, timeouts, metrics). Don't sleep in tests;
   advance a test clock or use Awaitility.
 - **Configuration:** goes under `app.*` in `application.yml`, bound to `@ConfigurationProperties` records.
