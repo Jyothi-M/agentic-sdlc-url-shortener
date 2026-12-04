@@ -20,6 +20,7 @@ See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, a
 - Redis 7 (read-through cache for `short_code -> long_url`)
 - **Bucket4j** for rate limiting
 - **springdoc-openapi** for OpenAPI docs + Swagger UI
+- **ZXing** (`core` + `javase`) for QR code PNGs
 - **Testcontainers** for integration tests (real Postgres/Redis; no H2)
 
 ## Commands
@@ -38,7 +39,7 @@ Swagger UI: `http://localhost:8080/swagger-ui.html` · OpenAPI JSON: `/v3/api-do
 
 ```
 com.jyothi.urlshortener
-├── link/        # create short links, resolve + redirect (controller, service, repository, entity, DTOs)
+├── link/        # create short links, resolve + redirect, QR codes (controller, service, repository, entity, DTOs)
 ├── analytics/   # record click events, expose click stats
 └── common/      # cross-cutting: error handling, rate limiting, config, IP hashing, clock
 ```
@@ -67,6 +68,7 @@ Rules:
 | Caching | Redis cache-aside on the redirect lookup only (`LinkLookup`, `@Cacheable`). Caches the small `LinkTarget` record (not the JPA entity) as **JSON** under `link:<code>`, TTL `app.link-cache.ttl` (24 h). Misses are never cached. Cache errors are logged and fall through to Postgres (`FallThroughCacheErrorHandler`). | Redirect is the hot path; mappings are immutable today, so caching is safe. JSON is readable and avoids JDK deserialization risks. Redis is optional: an outage slows redirects but never fails them. |
 | Health | Readiness = `readinessState` + `db` only; Redis is reported as `DEGRADED` (HTTP 200), never `DOWN` | Losing a cache must not take instances out of rotation. |
 | Rate limiting | Bucket4j token bucket per client IP (`request.getRemoteAddr()`), **only** `POST /api/v1/links`, via `RateLimitInterceptor` registered in `common/WebConfig` (`link/` doesn't know about it). Buckets in a bounded, expiring Caffeine cache (100k clients, 10 min idle). 429 ProblemDetail + `Retry-After`; `X-RateLimit-Remaining` on success. Per instance (Redis `ProxyManager` is the multi-instance option). | Prevents abuse of the write endpoint without needing auth. A bounded map keeps memory flat when many IPs hit the service. |
+| QR codes | `GET /api/v1/links/{shortCode}/qr?size=` → PNG via **ZXing** (`QrCodeGenerator`; defaults: EC level L, 4-module margin). Content is `ShortUrls.of(...)`, shared with `LinkResponse.shortUrl`. `size` 64–1024 (default 256) via `@Min`/`@Max` and Spring's built-in method validation (no `@Validated`; `GlobalExceptionHandler` maps `HandlerMethodValidationException` to 400 + `errors`). No `produces` on the mapping. Uses `LinkService.getByShortCode`: not cached, no click, not rate limited. | Mature, offline library; the content can't drift from `shortUrl`. `produces = image/png` or `@Validated` would break the 400/404 ProblemDetail responses. The size cap bounds the cost of the unthrottled endpoint. |
 | Schema | Flyway only; JPA `ddl-auto: validate` | Schema changes are explicit, reviewable, and versioned. |
 
 ## Deliberately NOT built yet (reserved for the Layer 2 brownfield demo)

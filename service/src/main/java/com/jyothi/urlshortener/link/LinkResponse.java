@@ -14,12 +14,7 @@ public record LinkResponse(
         @Schema(description = "Creation time (UTC)", example = "2026-12-03T10:15:30Z") Instant createdAt) {
 
     static LinkResponse from(Link link, URI baseUrl) {
-        return new LinkResponse(link.getShortCode(), shortUrl(baseUrl, link.getShortCode()),
+        return new LinkResponse(link.getShortCode(), ShortUrls.of(baseUrl, link.getShortCode()),
                 link.getLongUrl(), link.getCreatedAt());
-    }
-
-    private static String shortUrl(URI baseUrl, String shortCode) {
-        String base = baseUrl.toString();
-        return (base.endsWith("/") ? base : base + "/") + shortCode;
     }
 }

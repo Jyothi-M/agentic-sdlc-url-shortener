@@ -23,7 +23,8 @@ decisions table in [CLAUDE.md](../CLAUDE.md). Change both together. Scope and op
 15. [Testing](#15-testing)
 16. [Packaging and deployment](#16-packaging-and-deployment)
 17. [Deliberately not built yet](#17-deliberately-not-built-yet)
-18. [Limitations and trade-offs](#limitations-and-trade-offs)
+18. [QR codes](#18-qr-codes)
+19. [Limitations and trade-offs](#limitations-and-trade-offs)
 
 ---
 
@@ -202,7 +203,8 @@ column change. Hibernate validating the schema caught a real mismatch (`CHAR(64)
 
 - **Feature errors** are thrown as subclasses of Spring's `ErrorResponseException` (`LinkNotFoundException`,
   `RateLimitExceededException`, …), so `common/` never imports feature types.
-- **Validation errors** add an `errors` map with one message per field.
+- **Validation errors** add an `errors` map with one message per field (request body) or parameter (method
+  validation, e.g. the QR `size`).
 - **Unexpected exceptions** become a generic 500 that doesn't leak internals.
 
 ## 15. Testing
@@ -239,6 +241,38 @@ Reserved for the Layer 2 brownfield change:
   - The Redis entry must not outlive `expires_at`: add `expiresAt` to `LinkTarget` and use a per-entry TTL or
     check after reading. See also "cache format versioning" below.
 
+## 18. QR codes
+
+**Choice:** `GET /api/v1/links/{shortCode}/qr` renders a PNG with **ZXing** (`core` to encode, `javase`'s
+`MatrixToImageWriter` to write the PNG) in `link/QrCodeGenerator`.
+
+- **Content:** the same `shortUrl` as the JSON API. `ShortUrls.of(baseUrl, code)` builds it for both
+  `LinkResponse` and the QR endpoint, so they can't drift (no doubled `/`).
+- **Rendering:** ZXing defaults: error correction L, 4-module quiet zone, black on white, UTF-8. PNG only.
+- **Size:** `size` 64–1024 px (default 256), checked with `@Min`/`@Max` before anything is rendered. The cap
+  is the abuse control, since the endpoint is not rate limited.
+- **Lookup:** `LinkService.getByShortCode` (Postgres, like the details endpoint), so it is never cached,
+  never counted as a click, and an unknown code gets the usual 404.
+- **No `Cache-Control`** header is set. Links are immutable, but caching policy was out of scope.
+- **Dependencies:** `javase`'s transitive `jcommander` and `jai-imageio-core` are excluded; they serve ZXing's
+  command-line tools, and `MatrixToImageWriter` needs only `javax.imageio`.
+
+| Alternative | Why not |
+|---|---|
+| QRGen | A thin wrapper over ZXing; adds a dependency without adding anything we need. |
+| Hand-written encoder | QR encoding (Reed-Solomon, masking, versions) is easy to get subtly wrong. |
+| External QR service | Adds a network dependency and leaks every short URL to a third party. |
+| SVG or other formats | Not required. Would mean format negotiation via `Accept` or a parameter. |
+
+**Pitfalls for future changes:**
+
+- The mapping has **no `produces = "image/png"`**: with it, Spring can't render 400/404 `application/problem+json`
+  bodies. The content type is set on the `ResponseEntity` instead.
+- Don't put `@Validated` on `LinkController`. Spring 6.1+ built-in method validation raises
+  `HandlerMethodValidationException`, which `GlobalExceptionHandler` turns into a 400 with an `errors` map keyed by
+  parameter name. With `@Validated`, the AOP proxy throws `ConstraintViolationException` instead, which becomes a 500.
+- A non-integer `size` gets Spring's default type-mismatch 400 ProblemDetail.
+
 ---
 
 ## Limitations and trade-offs
@@ -255,4 +289,6 @@ These are known and accepted for Layer 1. Each has a production fix.
 | **In-process async clicks** | Clicks still queued when the JVM crashes or is killed are **lost**. A graceful shutdown drains for up to 10 s. When the 10,000 queue is full, new clicks are dropped (logged). Stats are eventually consistent. | A durable queue (Kafka/SQS) or a transactional outbox, with idempotent consumers. |
 | **Public stats and health details** | No auth: anyone who knows or guesses a short code can read its statistics. `/actuator/health` shows component details (database type, Redis status) to anyone. | Owner tokens or auth on stats (open question 2). `show-details: when-authorized`, and actuator on a separate management port. |
 | **Bot and preview traffic counted** | Link-preview crawlers (chat apps, social networks), scanners and bots that send `GET` are counted as clicks and visitors. `HEAD` is excluded, but most previewers use `GET`. | User-agent filtering of known bots, a separate "bot" flag, and excluding prefetch requests (open question 6). |
+| **QR size not exact for very long base URLs** | ZXing pads to the requested size only if the symbol plus quiet zone fits. Our short URLs (under 50 chars) fit easily at 64 px, but an `app.base-url` longer than roughly 200 characters could produce an image larger than a small requested `size`. | Raise the minimum `size` or scale the image down for long content. |
+| **Unthrottled QR rendering** | Each QR request renders an image of up to 1024 x 1024 px with no rate limit, so a flood costs CPU and heap. | Rate limit or cache the endpoint (e.g. `Cache-Control` plus a CDN, since links are immutable). |
 | **Other** | No phishing/malware check on destinations (open question 3). Days are UTC only. Click retention is unlimited (open question 7). The client IP depends on `server.forward-headers-strategy` being correct behind a proxy: wrong settings either record the proxy's IP or trust spoofable `X-Forwarded-For` headers. | Safe Browsing checks, per-timezone stats, a retention job, and a documented proxy setup. |

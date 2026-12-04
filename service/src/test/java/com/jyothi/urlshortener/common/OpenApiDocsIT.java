@@ -54,7 +54,9 @@ class OpenApiDocsIT extends IntegrationTestBase {
             "/api/v1/links/{shortCode},         get,  404, application/problem+json",
             "/api/v1/links/{shortCode}/stats,   get,  200, application/json",
             "/api/v1/links/{shortCode}/stats,   get,  404, application/problem+json",
-            "/{shortCode},                      get,  404, application/problem+json"
+            "/{shortCode},                      get,  404, application/problem+json",
+            "/api/v1/links/{shortCode}/qr,      get,  400, application/problem+json",
+            "/api/v1/links/{shortCode}/qr,      get,  404, application/problem+json"
     })
     void responseIsDocumentedWithExample(String path, String method, String status, String mediaType) {
         JsonNode response = response(path, method, status);
@@ -82,6 +84,30 @@ class OpenApiDocsIT extends IntegrationTestBase {
     void readEndpointsAreNotDocumentedAsRateLimited() {
         assertThat(response("/{shortCode}", "get", "429").isMissingNode()).isTrue();
         assertThat(response("/api/v1/links/{shortCode}/stats", "get", "429").isMissingNode()).isTrue();
+        assertThat(response("/api/v1/links/{shortCode}/qr", "get", "429").isMissingNode()).isTrue();
+    }
+
+    @Test
+    void qrDocumentsPngResponseTagAndSizeParameter() {
+        JsonNode qr = spec.path("paths").path("/api/v1/links/{shortCode}/qr").path("get");
+        assertThat(qr.isMissingNode()).as("QR endpoint documented").isFalse();
+
+        assertThat(qr.path("tags").toString()).contains("\"Links\"");
+        JsonNode ok = qr.at("/responses/200/content");
+        assertThat(ok.has("image/png")).as("200 content types: %s", ok).isTrue();
+
+        JsonNode size = null;
+        for (JsonNode parameter : qr.path("parameters")) {
+            if ("size".equals(parameter.path("name").asText())) {
+                size = parameter;
+            }
+        }
+        assertThat(size).as("size parameter documented").isNotNull();
+        assertThat(size.path("in").asText()).isEqualTo("query");
+        assertThat(size.path("required").asBoolean(false)).isFalse();
+        assertThat(size.at("/schema/minimum").asInt()).isEqualTo(64);
+        assertThat(size.at("/schema/maximum").asInt()).isEqualTo(1024);
+        assertThat(size.at("/schema/default").asInt()).isEqualTo(256);
     }
 
     private JsonNode response(String path, String method, String status) {
