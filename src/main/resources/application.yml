@@ -22,6 +22,17 @@ spring:
       port: ${REDIS_PORT:6379}
       timeout: 500ms               # fail fast so redirects can fall back to Postgres
 
+  task:
+    execution:                     # executor for @Async click recording
+      thread-name-prefix: async-
+      pool:
+        core-size: 2
+        max-size: 8
+        queue-capacity: 10000      # bounded: when full, new clicks are dropped (logged), redirects unaffected
+      shutdown:                    # on graceful shutdown, finish saving queued clicks (up to the period)
+        await-termination: true
+        await-termination-period: 10s
+
   cache:
     type: redis
     redis:
@@ -54,5 +65,6 @@ app:
       capacity: 20                 # requests per client IP...
       refill-period: 1m            # ...per this window
   analytics:
-    # HMAC key for hashing client IPs. MUST be overridden in any real environment.
+    # HMAC key for hashing client IPs. MUST be overridden in any real environment: startup fails
+    # if this default is used outside the "local" or "test" profile (see IpHashSecretGuard).
     ip-hash-secret: ${IP_HASH_SECRET:local-dev-only-change-me}
