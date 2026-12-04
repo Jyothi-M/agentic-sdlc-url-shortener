@@ -4,7 +4,7 @@
 
 A URL shortener with click analytics, built with Spring Boot 3.5, Java 21, PostgreSQL 16 and Redis 7.
 
-- **Shorten:** `POST /api/v1/links` returns a random 7-character code such as `Ab3dE9x`.
+- **Shorten:** `POST /api/v1/links` returns a random 7-character code such as `Ab3dE9x`, or the caller's own `alias` (e.g. `spring-sale`) if one is given.
 - **Redirect:** `GET /{code}` returns a `302` to the long URL. Lookups are cached in Redis.
 - **Analytics:** every redirect records a click (hashed IP, user agent, referrer) in the background. `GET /api/v1/links/{code}/stats` reports totals, unique visitors and clicks per day.
 - **Protection:** link creation is rate-limited per client IP. A Redis outage slows redirects but never breaks them.
@@ -130,8 +130,9 @@ curl http://localhost:8080/NoSuch1
 
 | Status | When |
 |---|---|
-| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Also malformed JSON or a missing `url` (with a per-field `errors` map). |
+| `400` | Invalid URL: not absolute `http`/`https`, no host, over 2048 characters, or pointing at this service. Also malformed JSON or a missing `url` (with a per-field `errors` map). Invalid alias (`Invalid alias`): blank, not 3-32 characters, wrong characters, or reserved (`api`, `actuator`, `swagger-ui`, `swagger`, `v3`, `health`, `error`, `admin`, any case). |
 | `404` | Unknown short code (redirect, details, stats). |
+| `409` | Requested `alias` is already used as a short code (`Alias already in use`). No fallback to a random code. |
 | `429` | Link creation rate limit exceeded; see `Retry-After`. |
 | `503` | No unique short code after 3 attempts (astronomically rare); safe to retry. |
 
