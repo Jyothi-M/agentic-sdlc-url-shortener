@@ -44,7 +44,26 @@ public final class LinkApiExamples {
               "instance": "/Ab3dE9x"
             }""";
 
-    public static final String CODE_UNAVAILABLE = """
+    public static final String QR_INVALID_SIZE = """
+            {
+              "type": "about:blank",
+              "title": "Bad Request",
+              "status": 400,
+              "detail": "Request validation failed.",
+              "instance": "/api/v1/links/Ab3dE9x/qr",
+              "errors": {"size": "must be less than or equal to 1024"}
+            }""";
+
+    public static final String QR_SIZE_NOT_A_NUMBER = """
+            {
+              "type": "about:blank",
+              "title": "Bad Request",
+              "status": 400,
+              "detail": "Failed to convert 'size' with value: 'abc'",
+              "instance": "/api/v1/links/Ab3dE9x/qr"
+            }""";
+
+    public static final String CODE_UNAVAILABLE ="""
             {
               "type": "about:blank",
               "title": "Short code unavailable",
