@@ -12,6 +12,9 @@ A URL shortener with click analytics, built with Spring Boot 3.5, Java 21, Postg
 Why things are built this way, and what the known limitations are: **[docs/DECISIONS.md](docs/DECISIONS.md)**.
 Scope, assumptions and open questions: [REQUIREMENTS.md](REQUIREMENTS.md). Conventions for contributors and coding agents: [CLAUDE.md](CLAUDE.md).
 
+This is the `service/` module (Layer 1) of a monorepo; see the [repository README](../README.md) for the overall layout.
+The quick start begins at the repository root; all other commands run from `service/`.
+
 ## Architecture
 
 ```mermaid
@@ -53,6 +56,7 @@ flowchart LR
 Requires Docker (Compose v2).
 
 ```bash
+cd service
 echo "IP_HASH_SECRET=$(openssl rand -hex 32)" > .env   # once; .env is git-ignored (see .env.example)
 docker compose up --build                             # app on http://localhost:8080
 scripts/smoke-test.sh                                  # in another terminal: create, redirect, stats
@@ -66,6 +70,7 @@ empty or the development default.
 Requires Java 21 and Docker.
 
 ```bash
+cd service
 docker compose up -d postgres redis   # dependencies only
 ./mvnw spring-boot:run                # http://localhost:8080, "local" profile (dev IP-hash secret allowed)
 ```
@@ -166,6 +171,6 @@ health groups (`management.*`) are also in `application.yml`.
   - The `(capacity + 1)`th create returns `429`.
   - Queued clicks are flushed on graceful shutdown.
   - The OpenAPI document covers every response.
-- **CI:** GitHub Actions runs `./mvnw verify` on every push and pull request to `main` (Temurin 21, Maven cache)
-  and uploads the test reports when a build fails.
+- **CI:** the `service` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `./mvnw verify` in
+  `service/` on every push and pull request to `main` (Temurin 21, Maven cache) and uploads the test reports when a build fails.
 - **Smoke test:** `scripts/smoke-test.sh [base-url]` checks a running instance end to end.

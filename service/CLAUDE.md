@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Guidance for Claude Code (and any agent) working in this repository.
+Guidance for Claude Code (and any agent) working in `service/`, the Layer 1 module of this monorepo
+(see `../CLAUDE.md` for the repository layout and rules). **Paths and commands below are relative to
+`service/`;** CI is defined in `../.github/workflows/ci.yml` (job `service`).
 
 ## Project context
 
