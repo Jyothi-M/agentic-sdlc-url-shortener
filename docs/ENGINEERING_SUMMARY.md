@@ -115,12 +115,13 @@ intake → ambiguity-check ─(questions?)→ human clarifies → re-plan
    back every finished stage cleanly, leaving nothing behind. Correct and safe, but wasteful; see limitation 1.
 3. **CI infrastructure flake**: the agent PR's CI failed on Maven Central `HTTP 429` before compiling. Diagnosed from
    the job log and re-run; the orchestrator's own validation stage had already run `./mvnw verify` on the same commit.
-4. **A tool's stderr corrupting parsed output**: `gh` 2.106 prints a hint on stderr after `gh pr view`. The
-   orchestrator merged stdout and stderr and parsed the result as JSON, so final approval returned `500` and never
-   marked the draft PR ready. The approval itself was recorded, and the three PRs were marked ready by hand.
+4. **`gh`'s stderr hint parsed as JSON at final approval**: `gh` 2.106 prints a hint on stderr after `gh pr view`.
+   The orchestrator merged stdout and stderr and parsed the result as JSON (`Unrecognized token 'hint'`). So in all
+   three scenarios, final approval returned **500**, never marked the draft PR ready and wrote no `PR_MARKED_READY`
+   audit event. The approvals themselves were recorded, and PRs **#15, #17 and #18 were marked ready by hand**.
    PR #19 keeps stdout and stderr separate: callers parse stdout, and error messages still include stderr. Its
-   regression test makes the `gh` stub print the same hint; against the old code the test fails with the production
-   error.
+   regression test makes the `gh` test stub reproduce the real `gh` output, including the stderr hint. Against the
+   old code the test fails with the production error; with the fix it passes.
 
 **Metrics snapshot** from `GET /api/v1/metrics/summary`, captured on 2026-12-04 after the scenarios. It covers all
 7 real runs: the 3 successful scenario runs, 3 runs that failed on provider usage limits and 1 safe-stopped run.

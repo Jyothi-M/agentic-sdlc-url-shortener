@@ -45,11 +45,15 @@ human review: they all touch `LinkController` and the docs, so they would be mer
 - **implementation** ran in its own worktree; **tests**, **docs** and **policy-scan** then ran **in parallel** in
   separate worktrees with disjoint write scopes, and **join** merged them in a fixed order.
 - **validation** ran `./mvnw verify` on the merged commit (green), and **release-readiness** wrote the checklist and
-  risk summary and opened a draft PR. A human approved **final-approval**. The orchestrator should then have marked
-  the PR ready for review, but that call failed: `gh` 2.106 prints a hint on stderr, and the orchestrator parsed
-  stdout and stderr merged together as JSON. The approval was recorded, but the PR was marked ready by hand. The same
-  failure hit Scenarios 2 and 3. It is fixed, with a regression test, in PR
-  [#19](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/pull/19).
+  risk summary and opened a draft PR. A human approved **final-approval**, but the approve request returned **500**.
+  The orchestrator then calls `gh pr view --json …` to mark the PR ready. `gh` 2.106 prints a hint on stderr, and
+  the orchestrator parsed stdout and stderr merged together as JSON (`Unrecognized token 'hint'`). The approval was
+  recorded, but the PR stayed a draft and no `PR_MARKED_READY` audit event was written. PR #15 was marked ready by
+  hand. The same failure hit Scenarios 2 and 3 (PRs #18 and #17).
+
+  The fix, PR [#19](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/pull/19), keeps stdout and stderr separate
+  and parses stdout only. Its regression test makes the `gh` stub print the same stderr hint as real `gh`. Against
+  the old code the test fails with the production error; with the fix it passes.
 
 ### Validation and result
 
@@ -174,6 +178,8 @@ generation, while `intake` to `impact-analysis` kept their results. The revised 
     redirect;
   - API consumers accepting the new fields and the new 410 response;
   - the `PT8760H` wording in the horizon error message.
+- Final approval: approved by the human, but it hit the same `gh` stderr bug as Scenario 1 (500, PR left as a
+  draft). PR #18 was marked ready by hand; fixed in #19.
 - Run `855e2d60`: **2 re-plans** (clarification answers, then the design rejection), **0 retries**, 10 of 60 agent
   calls. It took about 26.5 minutes: 1021 s of run time plus 567 s waiting for humans. Agent cost was about $7.81.
 - Evidence: [`scenario2-expiry-run-report.md`](scenarios/evidence/scenario2-expiry-run-report.md),
@@ -253,6 +259,8 @@ further questions, and the run continued.
   - product or security owner sign-off on alias squatting, misleading or offensive names, and a rate limit that
     applies per instance only;
   - a post-deploy smoke test.
+- Final approval: approved by the human, but it hit the same `gh` stderr bug as Scenario 1 (500, PR left as a
+  draft). PR #17 was marked ready by hand; fixed in #19.
 - Run `96c84531`: **1 re-plan** (the clarification answers), **0 retries**, 9 of 60 agent calls. It took about 21.5
   minutes: 618 s of run time plus 671 s waiting for humans. Agent cost was about $5.08.
 - Evidence: [`scenario3-aliases-run-report.md`](scenarios/evidence/scenario3-aliases-run-report.md),
