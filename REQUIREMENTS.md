@@ -4,8 +4,11 @@
 
 ### FR-1 Create a short link
 - `POST /api/v1/links` with body `{ "url": "https://..." }`.
-- Validates the URL: required, absolute, scheme `http` or `https`, max 2048 characters.
-- Generates a 7-character random base62 short code and persists the mapping.
+- Validates the URL: required, absolute, scheme `http` or `https`, has a host, max 2048 characters.
+- Rejects URLs whose host is this service's own host (from `app.base-url`, case-insensitive), so a
+  short link can never point at another short link and create a redirect loop.
+- Generates a 7-character random base62 short code and persists the mapping. On a short code
+  collision it retries with a new code, up to 3 attempts in total, then returns `503`.
 - Returns `201 Created`, a `Location` header, and `{ shortCode, shortUrl, longUrl, createdAt }`.
 - Submitting the same long URL again creates a **new, different** short code.
 - Invalid input → `400 Bad Request` (RFC 7807 problem detail).
@@ -62,8 +65,8 @@
    no — always new code.)
 2. Who may view analytics? With no auth, stats are public. Is that acceptable, or should stats
    require an owner token?
-3. Should we block malicious/phishing destinations (e.g. Safe Browsing check) or self-referencing
-   URLs (shortening our own short links)?
+3. Should we block malicious/phishing destinations (e.g. a Safe Browsing check)? (Self-referencing
+   URLs are already rejected; see FR-1.)
 4. Is losing a small number of click events on crash acceptable, or is exactly-once analytics required?
 5. Should rate limits be global across instances (Bucket4j + Redis `ProxyManager`) rather than per instance?
 6. Do we need bot filtering (e.g. exclude link-preview crawlers from click counts)?
