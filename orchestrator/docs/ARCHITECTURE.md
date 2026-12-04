@@ -29,7 +29,7 @@ mapping: [../REQUIREMENTS.md](../REQUIREMENTS.md). Conventions: [../CLAUDE.md](.
 13. [Workspace: git, worktrees, PRs](#13-workspace-git-worktrees-prs)
 14. [Audit trail](#14-audit-trail)
 15. [Metrics](#15-metrics)
-16. [Human interface: API, CLI, run report](#16-human-interface-api-cli-run-report)
+16. [Human interface: dashboard, API, CLI, run report](#16-human-interface-dashboard-api-cli-run-report)
 17. [Data model](#17-data-model)
 18. [Code structure](#18-code-structure)
 19. [Testing strategy](#19-testing-strategy)
@@ -41,9 +41,9 @@ mapping: [../REQUIREMENTS.md](../REQUIREMENTS.md). Conventions: [../CLAUDE.md](.
 
 ```mermaid
 flowchart LR
-    human([Human<br/>CLI / curl])
+    human([Human<br/>dashboard / CLI / curl])
     subgraph orch["orchestrator (Spring Boot, :8081)"]
-        api["REST API<br/>runs, approvals, audit, metrics"]
+        api["REST API + web dashboard<br/>runs, approvals, audit, metrics"]
         engine["Run engine<br/>state machines, re-planning,<br/>retry / fallback / rollback"]
         sched["Scheduler<br/>bounded executor"]
         gates["Gates + policy guardrails"]
@@ -504,12 +504,14 @@ hash(0) = 64 × "0"
 | `stageLatency` | p50 / p95 per stage id over successful attempts. |
 | `runsByOutcome` | Counts per terminal state. |
 
-## 16. Human interface: API, CLI, run report
+## 16. Human interface: dashboard, API, CLI, run report
 
-There's no web dashboard. The interface is a REST API, a small CLI that wraps it, and a Markdown report per run.
+Humans work through a **web dashboard**, a REST API, a small CLI that wraps the API, and a Markdown report per run.
+The dashboard and the CLI are both plain clients of the API: neither has a back door into the engine.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /api/v1/runs` | List runs, newest first: `id`, `requirement`, `state`, `createdAt`, `finishedAt`, `cleanupRequired`. A bare array or a Spring `Page` (`content`). |
 | `POST /api/v1/runs` | Start a run: `{requirement}` → `201` with run id. `503` while the kill switch is on. |
 | `GET /api/v1/runs/{id}` | Run state, every stage (state, generation, attempts), pending checkpoint, budgets used. |
 | `GET /api/v1/runs/{id}/audit` | Audit events in order. |
@@ -520,9 +522,57 @@ There's no web dashboard. The interface is a REST API, a small CLI that wraps it
 | `POST /api/v1/runs/{id}/stop` | Safe-stop the run (§9). |
 | `GET /api/v1/metrics/summary` | §15. |
 
-Errors are RFC 7807 `ProblemDetail`. The **CLI** (`orchestrator/scripts/sdlc`, bash + curl) maps one command to
-each call: `start`, `status`, `approve`, `reject --feedback … [--abort]`, `answer`, `stop`, `audit [--verify]` and
-`metrics`.
+Errors are RFC 7807 `ProblemDetail`. Every `POST` takes the actor from the `X-Actor` header (§10). The **CLI**
+(`orchestrator/scripts/sdlc`, bash + curl) maps one command to each call: `start`, `status`, `approve`,
+`reject --feedback … [--abort]`, `answer`, `stop`, `audit [--verify]` and `metrics`.
+
+**Response fields the dashboard reads.** Field names follow §14, §15 and §17 in camelCase:
+- **Run** (`GET …/runs/{id}`): `id`, `requirement`, `state`, `workflowName`, `workflowVersion`, `baseRef`, `branch`,
+  `createdAt`, `finishedAt`, `cleanupRequired`, `auditHeadHash`, `auditEventCount`.
+  - `budgets`: `{agentCalls|retries|replans|wallTime: {used, max}}`.
+  - `stages[]`: `{stageId, dependsOn, state, generation, notBefore, attempts[]}`. `attempts[]` is
+    `{attempt, agent, fallback, outcome, failureReason, startedAt, finishedAt}`. Earlier (`INVALIDATED`)
+    generations may be included; the dashboard draws the latest generation of each stage. Without `dependsOn`,
+    it falls back to the edges in `workflows/sdlc.yml`.
+  - `pendingCheckpoint`: `null`, or `{type: APPROVAL | CLARIFICATION, stageId, generation, since, summary,
+    reworkTarget, artifacts[]: {key, version, sha256, content?}, questions[]: {id, text}}`. A list
+    (`pendingCheckpoints`) is also accepted. Without it, the dashboard derives approvals from stages in
+    `AWAITING_APPROVAL`.
+- **Clarification answers** are sent as `{answers: {<questionId>: "text"}}`.
+- **Audit event:** `{seq, occurredAt, actor, type, stageId, generation, attempt, payload, hash}`.
+- **Durations** are ISO-8601 strings (`PT1M30S`) or numbers of seconds. A field whose name ends in `Ms` is in
+  milliseconds.
+
+**Web dashboard.** Spring Boot serves it from `src/main/resources/static/` at `http://localhost:8081/`. It's plain
+HTML, CSS and ES-module JavaScript: no build step and no framework. Its only outside dependency is Mermaid, loaded
+from `cdn.jsdelivr.net`. Without network access the DAG falls back to a built-in layered layout.
+
+| Page | Shows | Calls |
+|---|---|---|
+| `#/runs` | Runs with their status; a form to start a run; open a run by id | `GET /runs` (every 5 s), `POST /runs` |
+| `#/runs/{id}` | Requirement, status, branch, PR and budgets; the **DAG as Mermaid, coloured by stage state**; the stage table (generation, attempts, duration, agent); the pending checkpoint panel; the audit trail | `GET /runs/{id}` **every 2 s** until the run is terminal; `GET …/audit` when the event count changes |
+| ↳ approval panel | Stage and generation, the artifact versions under review, and the **Approve** and **Reject with feedback** forms (re-plan from the rework target, or abort) | `POST …/approve`, `POST …/reject` |
+| ↳ clarification panel | One **Answer** field per open question | `POST …/clarifications` |
+| ↳ **Stop** | Safe-stop, after a confirmation | `POST …/stop` |
+| ↳ **Verify chain** | Valid or invalid, event count, head hash. Highlights `firstInvalidSeq` and warns if the head hash differs from the run's stored anchor (truncation). | `GET …/audit/verify` |
+| `#/metrics` | §15 summary over 24 h, 7 d, 30 d or 90 d: tiles, runs by outcome, end-to-end latency with and without human wait, per-stage p50/p95 | `GET /metrics/summary?since=…` |
+
+- **Errors.** Every `ProblemDetail` is shown, never swallowed: status, title, detail, `type`, `instance` and any
+  extension members.
+  - Form errors appear next to the form.
+  - Polling and load errors appear in a dismissible banner, de-duplicated so a failing poll shows once.
+  - A `409` on approve, reject or answer means the checkpoint changed (a re-plan replaced the artifacts shown, or
+    someone else decided). The dashboard reports it and reloads the run, and the human decides again on the
+    current versions.
+- **Actor.** The "Acting as" name is kept in `localStorage` and sent as `X-Actor` on every `POST`. There's no
+  authentication in this layer (§10).
+- **No merge.** The dashboard has no merge control, because the API has no merge endpoint.
+- **Polling does no harm.** Forms aren't re-rendered while the checkpoint is unchanged, so a half-typed comment
+  survives the 2 s refresh. Polling pauses while the tab is hidden.
+- **Safe rendering.** Server text is inserted as text nodes, never as HTML. Mermaid runs with
+  `securityLevel: 'strict'`, and node labels are entity-escaped.
+- **Without `GET /api/v1/runs`.** If the list endpoint returns `404`/`405`, the runs page shows the runs opened from
+  this browser, each fetched individually, with their status.
 
 **Run report:** `orchestrator/runs/<runId>.md` is git-ignored. It's regenerated after every transition, written to
 a temp file and atomically renamed. It contains:
@@ -698,5 +748,5 @@ listen, so the dependency graph has no cycles.
 | Worktree per writing stage | One shared checkout | Parallel agents can't trample each other, and every attempt starts clean, so retry and resume are safe. |
 | Per-run hash chain plus head anchor | Global chain; no chain | Verification is per run, and runs don't serialize on one chain. The anchor catches truncation. |
 | Re-plan by invalidation and generations | Restart the run; mutate in place | Redoes only what changed and keeps full history for lineage. |
-| REST + CLI + Markdown report | Web dashboard | Enough for human checkpoints and reviewable in a PR. A UI adds no orchestration value. |
+| Static web dashboard (plain HTML/JS in `static/`) over the REST API, plus CLI and Markdown report | No UI (REST + CLI only); a SPA framework with a build step; server-side templates | Humans need to see the DAG and decide at checkpoints. A live view of state, approvals and the audit chain makes that faster and less error-prone than curl. Kept as static files with no build step or framework so it adds no tooling to the module. It's a pure API client, so the engine and its tests don't depend on it. The Markdown report stays as the reviewable, PR-attachable record. |
 | Humans approve; merging stays human | Auto-merge on green | High-impact, outward-facing actions stay under human control. |
