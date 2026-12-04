@@ -80,6 +80,27 @@ class RateLimitIT extends IntegrationTestBase {
         }
     }
 
+    @Test
+    void createWithAliasSharesTheSameLimit() throws Exception {
+        String ip = "198.51.100.40";
+        String prefix = "rl-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10) + "-";
+        create(ip).andExpect(status().isCreated());
+        createWithAlias(ip, prefix + "1").andExpect(status().isCreated());
+        createWithAlias(ip, prefix + "2").andExpect(status().isCreated())
+                .andExpect(header().string("X-RateLimit-Remaining", "0"));
+
+        createWithAlias(ip, prefix + "3")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", matchesPattern("[1-9][0-9]*")));
+        mvc.perform(get("/{code}", prefix + "3")).andExpect(status().isNotFound());
+    }
+
+    private ResultActions createWithAlias(String ip, String alias) throws Exception {
+        return mvc.perform(post("/api/v1/links").with(fromIp(ip))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"https://example.com/rate-limited\",\"alias\":\"" + alias + "\"}"));
+    }
+
     private void exhaust(String ip) throws Exception {
         for (int i = 0; i < CAPACITY; i++) {
             create(ip).andExpect(status().isCreated());
