@@ -54,7 +54,8 @@ class OpenApiDocsIT extends IntegrationTestBase {
             "/api/v1/links/{shortCode},         get,  404, application/problem+json",
             "/api/v1/links/{shortCode}/stats,   get,  200, application/json",
             "/api/v1/links/{shortCode}/stats,   get,  404, application/problem+json",
-            "/{shortCode},                      get,  404, application/problem+json"
+            "/{shortCode},                      get,  404, application/problem+json",
+            "/{shortCode},                      get,  410, application/problem+json"
     })
     void responseIsDocumentedWithExample(String path, String method, String status, String mediaType) {
         JsonNode response = response(path, method, status);
@@ -68,6 +69,34 @@ class OpenApiDocsIT extends IntegrationTestBase {
         JsonNode found = response("/{shortCode}", "get", "302");
         assertThat(found.path("headers").has("Location")).isTrue();
         assertThat(found.path("headers").has("Cache-Control")).isTrue();
+    }
+
+    @Test
+    void redirectDocuments410WithNoStore() {
+        JsonNode gone = response("/{shortCode}", "get", "410");
+        assertThat(gone.path("headers").has("Cache-Control")).isTrue();
+        assertThat(gone.path("headers").has("Location")).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CreateLinkRequest", "LinkResponse", "ClickStatsResponse"})
+    void schemasDescribeExpiresAt(String schema) {
+        JsonNode expiresAt = spec.path("components").path("schemas").path(schema).path("properties").path("expiresAt");
+        assertThat(expiresAt.isMissingNode()).as("%s.expiresAt documented", schema).isFalse();
+        assertThat(expiresAt.path("format").asText()).isEqualTo("date-time");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"LinkResponse", "ClickStatsResponse"})
+    void responseSchemasDescribeExpiredFlag(String schema) {
+        JsonNode expired = spec.path("components").path("schemas").path(schema).path("properties").path("expired");
+        assertThat(expired.path("type").asText()).isEqualTo("boolean");
+    }
+
+    @Test
+    void createDocumentsInvalidExpiryExample() {
+        assertThat(response("/api/v1/links", "post", "400")
+                .at("/content/application~1problem+json/examples").has("invalidExpiry")).isTrue();
     }
 
     @Test
