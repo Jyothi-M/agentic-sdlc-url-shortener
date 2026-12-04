@@ -136,7 +136,8 @@ class ClaudeCodeAgentTest {
     @Test
     void analysisStageRunsReadOnlyHeadlessClaudeAndReturnsTheValidatedArtifact() throws Exception {
         respond(block("""
-                {"requirement-spec": {"summary": "links get an optional expiry", "acceptanceCriteria": ["expired links 410"]},
+                {"requirement-spec": {"summary": "links get an optional expiry", "acceptanceCriteria": ["expired links 410"],
+                   "interpretations": []},
                  "pull-request": {"url": "forged"}}"""));
 
         ArtifactRef design = new ArtifactRef(1, UUID.randomUUID(), "design-feedback", 2, "ab".repeat(32),
@@ -202,6 +203,41 @@ class ClaudeCodeAgentTest {
 
         respond(block("{\"ambiguity-report\": {\"openQuestions\": []}}"));
         assertThat(analysis().execute(context("ambiguity-check")).status()).isEqualTo(AgentResult.Status.SUCCEEDED);
+    }
+
+    @Test
+    void intakeMustDeclareItsInterpretationsAndAmbiguityCheckQuestionsInferredScope() throws Exception {
+        // Scenario 3 regression: "Let users customize their links." was silently narrowed to custom aliases by intake
+        // (the service docs list aliases as planned), and ambiguity-check, judging only the spec, asked nothing.
+        respond(block("""
+                {"requirement-spec": {"summary": "custom aliases", "acceptanceCriteria": ["POST accepts alias"]}}"""));
+        AgentResult missing = analysis().execute(context("intake"));
+        assertThat(missing.status()).isEqualTo(AgentResult.Status.FAILED);
+        assertThat(missing.failureReason()).contains("requirement-spec.interpretations");
+
+        respond(block("""
+                {"requirement-spec": {"summary": "custom aliases", "acceptanceCriteria": ["POST accepts alias"],
+                  "interpretations": [{"choice": "custom alias", "alternatives": ["expiry", "titles"], "basis": "inferred"}]}}"""));
+        AgentResult declared = analysis().execute(context("intake"));
+        assertThat(declared.status()).isEqualTo(AgentResult.Status.SUCCEEDED);
+        assertThat(declared.artifacts().get(0).content().path("interpretations").get(0).path("basis").asText())
+                .isEqualTo("inferred");
+
+        assertThat(prompts.render(context("intake"), ClaudeProfile.ANALYSIS))
+                .contains("Do not resolve ambiguity silently", "\"interpretations\"", "`inferred`",
+                        "show what is *possible*, not what the requester *asked for*");
+
+        ArtifactRef spec = new ArtifactRef(1, UUID.randomUUID(), "requirement-spec", 1, "cd".repeat(32),
+                declared.artifacts().get(0).content(), "intake", 1, null, "agent:claude-code-analysis", null, Instant.now());
+        String ambiguity = prompts.render(context("ambiguity-check", Duration.ofSeconds(30), List.of(), false,
+                Map.of("requirement-spec", spec), List.of()), ClaudeProfile.ANALYSIS);
+        assertThat(ambiguity)
+                .contains("Links should be able to expire", "Scope: the requirement against the spec",
+                        "intake's *interpretation* of the requirement", "any `inferred` entry that changes what gets built",
+                        "\"basis\" : \"inferred\"")
+                .doesNotContain("{{");
+        assertThat(ambiguity.indexOf("Scope: the requirement against the spec"))
+                .isLessThan(ambiguity.indexOf("Behaviour: inside that scope"));
     }
 
     @Test
