@@ -80,6 +80,20 @@ class RateLimitIT extends IntegrationTestBase {
         }
     }
 
+    @Test
+    void qrCodesAreNeverLimited() throws Exception {
+        String ip = "198.51.100.40";
+        exhaust(ip);
+        String code = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        links.saveAndFlush(new Link(code, "https://example.com/" + code, Instant.now()));
+
+        for (int i = 0; i < CAPACITY * 3; i++) {
+            mvc.perform(get("/api/v1/links/{code}/qr", code).param("size", "64").with(fromIp(ip)))
+                    .andExpect(status().isOk())
+                    .andExpect(header().doesNotExist("X-RateLimit-Remaining"));
+        }
+    }
+
     private void exhaust(String ip) throws Exception {
         for (int i = 0; i < CAPACITY; i++) {
             create(ip).andExpect(status().isCreated());
