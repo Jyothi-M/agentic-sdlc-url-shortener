@@ -1,0 +1,72 @@
+# Requirements — URL Shortener (Layer 1)
+
+## 1. Functional requirements
+
+### FR-1 Create a short link
+- `POST /api/v1/links` with body `{ "url": "https://..." }`.
+- Validates the URL: required, absolute, scheme `http` or `https`, max 2048 characters.
+- Generates a 7-character random base62 short code and persists the mapping.
+- Returns `201 Created`, a `Location` header, and `{ shortCode, shortUrl, longUrl, createdAt }`.
+- Submitting the same long URL again creates a **new, different** short code.
+- Invalid input → `400 Bad Request` (RFC 7807 problem detail).
+
+### FR-2 Redirect
+- `GET /{shortCode}` → `302 Found` with `Location: <longUrl>` and `Cache-Control: no-store`.
+- Unknown code → `404 Not Found`.
+- Every successful redirect records one click event (FR-3).
+
+### FR-3 Record clicks
+- Each redirect stores: link reference, timestamp, **hashed** client IP, user agent, referrer.
+- The raw IP address is **never** persisted or logged.
+- Recording a click must not noticeably slow down or fail the redirect.
+
+### FR-4 Link analytics
+- `GET /api/v1/links/{shortCode}/stats` → total clicks, unique visitors (distinct IP hashes),
+  and clicks per day.
+- Unknown code → `404 Not Found`.
+
+### FR-5 API documentation
+- OpenAPI spec at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
+
+## 2. Non-functional requirements
+
+| ID | Requirement |
+|---|---|
+| NFR-1 Performance | Redirect lookups served from Redis on cache hit; target p95 < 50 ms in-region. |
+| NFR-2 Uniqueness | Short codes are unique, enforced by a DB constraint; collisions retried up to 3 times. |
+| NFR-3 Abuse protection | Link creation is rate-limited per client IP (default 20/min) → `429` with `Retry-After`. |
+| NFR-4 Privacy | Client IPs stored only as HMAC-SHA256 with a server-side secret. |
+| NFR-5 Resilience | If Redis is unavailable, fall back to Postgres (degraded, not down). |
+| NFR-6 Maintainability | Package-by-feature, Flyway-versioned schema, tests run against real Postgres/Redis via Testcontainers. |
+| NFR-7 Observability | Spring Boot Actuator health endpoint (`/actuator/health`). |
+
+## 3. Assumptions
+
+1. **No authentication** — anyone can create links and view stats. Stats are therefore public to
+   anyone who knows the short code.
+2. **Links never expire** in this layer. `expires_at` exists in the schema but is always `NULL`.
+3. **No custom aliases** in this layer.
+4. **Links are immutable** — no update or delete endpoints. This makes caching trivially correct.
+5. Short codes are **case-sensitive** (`abc1234` ≠ `ABC1234`) — required for base62.
+6. The long URL is stored as submitted (after validation); no normalization or reachability check.
+7. Click recording is **in-process asynchronous**: a crash may lose a small number of in-flight
+   clicks. Acceptable for a take-home; a durable queue would be used in production.
+8. The client IP is taken from the connection, or from `X-Forwarded-For` only when running behind a
+   trusted proxy (`server.forward-headers-strategy`).
+9. Rate limiting is **per application instance** (in-memory buckets). Fine for a single instance.
+10. Single region, single Postgres primary.
+
+## 4. Open questions
+
+1. Should duplicate submissions of the same URL return the existing code instead? (Current decision:
+   no — always new code.)
+2. Who may view analytics? With no auth, stats are public. Is that acceptable, or should stats
+   require an owner token?
+3. Should we block malicious/phishing destinations (e.g. Safe Browsing check) or self-referencing
+   URLs (shortening our own short links)?
+4. Is losing a small number of click events on crash acceptable, or is exactly-once analytics required?
+5. Should rate limits be global across instances (Bucket4j + Redis `ProxyManager`) rather than per instance?
+6. Do we need bot filtering (e.g. exclude link-preview crawlers from click counts)?
+7. Data retention: how long should click events be kept?
+8. Expected scale (links/day, redirects/sec) — affects whether `click_event` needs partitioning.
+9. Custom domains per customer?

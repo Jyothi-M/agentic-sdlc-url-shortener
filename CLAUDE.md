@@ -1,0 +1,82 @@
+# CLAUDE.md
+
+Guidance for Claude Code (and any agent) working in this repository.
+
+## Project context
+
+URL shortener service — **Layer 1** of a take-home assignment. A later **Layer 2** (an agentic
+SDLC orchestrator) will make brownfield changes to this codebase, so the code must stay small,
+modular, conventional, and well-tested. Optimize for *readability and predictability* over cleverness.
+
+See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, and open questions.
+
+## Tech stack
+
+- Java 21, Spring Boot 3.5.x, Maven
+- PostgreSQL 16 (system of record), schema managed by **Flyway**
+- Redis 7 (read-through cache for `short_code -> long_url`)
+- **Bucket4j** for rate limiting
+- **springdoc-openapi** for OpenAPI docs + Swagger UI
+- **Testcontainers** for integration tests (real Postgres/Redis; no H2)
+
+## Commands
+
+```bash
+docker compose up -d          # start Postgres + Redis for local dev
+mvn spring-boot:run           # run the app (http://localhost:8080)
+mvn verify                    # compile + unit + integration tests (needs Docker for Testcontainers)
+```
+
+Swagger UI: `http://localhost:8080/swagger-ui.html` · OpenAPI JSON: `/v3/api-docs`
+
+## Architecture: package by feature
+
+```
+com.example.urlshortener
+├── link/        # create short links, resolve + redirect (controller, service, repository, entity, DTOs)
+├── analytics/   # record click events, expose click stats
+└── common/      # cross-cutting: error handling, rate limiting, config, IP hashing, clock
+```
+
+Rules:
+- A feature package owns its controller, service, repository, entity, and DTOs. Do **not** create
+  top-level `controller/`, `service/`, `repository/` layers.
+- `common/` must not depend on `link/` or `analytics/`.
+- `analytics/` may depend on `link/` (it references a link); `link/` must not depend on `analytics/`
+  internals — the redirect path publishes a click via a small interface/event, not by calling
+  analytics repositories directly.
+- Controllers are thin; business logic lives in services. Use Java `record`s for DTOs. No Lombok.
+
+## Key decisions (do not change without updating this file and REQUIREMENTS.md)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Short code | 7-char random **base62** via `SecureRandom` | 62^7 ≈ 3.5 trillion codes; random (not sequential) so codes are not enumerable/guessable. |
+| Uniqueness | `UNIQUE` constraint on `url_mapping.short_code`; on violation **retry up to 3 times**, then fail with 503 | The DB is the source of truth for uniqueness; no check-then-insert race. Collisions are astronomically rare, so 3 retries is plenty. |
+| Redirect status | **302 Found** (never 301) + `Cache-Control: no-store` | 301 is cached by browsers, so repeat clicks would never hit us and analytics would undercount. |
+| Duplicate long URLs | Each submission gets a **new code** | Keeps creation a pure insert (no lookup/dedup race), and per-submission analytics stay separate. |
+| Auth | **None** for now | Out of scope for Layer 1. Rate limiting is the abuse control. |
+| IP storage | Store **HMAC-SHA256(ip, secret)** hex in `click_event.ip_hash`; **never** the raw IP | Privacy. A plain SHA-256 of an IPv4 address is reversible by brute force (only 2^32 inputs), so a server-side secret (`app.analytics.ip-hash-secret`) is required. |
+| Caching | Redis cache-aside for code → URL lookups | Redirect is the hot path; mappings are immutable today, so caching is safe. |
+| Rate limiting | Bucket4j token bucket, per client IP, on link creation | Prevents abuse of the write endpoint without needing auth. |
+| Schema | Flyway only; JPA `ddl-auto: validate` | Schema changes are explicit, reviewable, and versioned. |
+
+## Deliberately NOT built yet (reserved for the Layer 2 brownfield demo)
+
+- **Custom aliases** — not implemented. `short_code` is `VARCHAR(32)` so aliases fit without a column change.
+- **Link expiry** — not implemented, but `url_mapping.expires_at` (nullable `TIMESTAMPTZ`) already exists
+  and is currently always `NULL`. When expiry is added: the resolve path must treat expired links as
+  not found/gone, and the Redis cache TTL must not outlive `expires_at`.
+
+Do not add these features unless the task explicitly asks for them.
+
+## Conventions for changes
+
+- **Never edit an applied Flyway migration.** Add a new `V<n>__description.sql` in
+  `src/main/resources/db/migration/`.
+- Every behavior change needs tests: unit tests for services, `@SpringBootTest` + Testcontainers
+  integration tests for HTTP/DB/Redis behavior.
+- Configuration goes in `application.yml` under the `app.*` prefix, bound to `@ConfigurationProperties`
+  records; secrets come from environment variables.
+- Errors are returned as RFC 7807 `ProblemDetail` via a single `@RestControllerAdvice` in `common/`.
+- Keep `mvn verify` green before considering a task done.

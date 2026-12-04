@@ -1,0 +1,12 @@
+target/
+*.class
+*.log
+.env
+
+# IntelliJ
+.idea/*
+!.idea/.gitignore
+*.iml
+
+# macOS
+.DS_Store

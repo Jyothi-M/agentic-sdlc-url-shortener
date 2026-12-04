@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: url-shortener
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/urlshortener}
+    username: ${DB_USERNAME:urlshortener}
+    password: ${DB_PASSWORD:urlshortener}
+
+  jpa:
+    open-in-view: false            # no lazy loading from controllers; keeps transactions in services
+    hibernate:
+      ddl-auto: validate           # Flyway owns the schema; Hibernate only checks it matches
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms               # fail fast so redirects can fall back to Postgres
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 24h
+      cache-null-values: false     # don't cache misses: a 404 must not stick
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}  # set to "native"/"framework" only behind a trusted proxy
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  short-code:
+    length: 7
+    max-attempts: 3                # retries on unique-constraint collision
+  rate-limit:
+    create-links:
+      capacity: 20                 # requests per client IP...
+      refill-period: 1m            # ...per this window
+  analytics:
+    # HMAC key for hashing client IPs. MUST be overridden in any real environment.
+    ip-hash-secret: ${IP_HASH_SECRET:local-dev-only-change-me}
