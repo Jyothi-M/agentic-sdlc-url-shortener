@@ -40,13 +40,13 @@
 
 | ID | Requirement |
 |---|---|
-| NFR-1 Performance | Redirect lookups served from Redis on cache hit; target p95 < 50 ms in-region. |
+| NFR-1 Performance | Redirect lookups are served from Redis on a cache hit (cache-aside, key `link:<code>`, TTL `app.link-cache.ttl`, default 24 h); only a miss queries Postgres. Unknown codes are never cached. Target p95 < 50 ms in-region. |
 | NFR-2 Uniqueness | Short codes are unique, enforced by a DB constraint; collisions retried up to 3 times. |
 | NFR-3 Abuse protection | Link creation is rate-limited per client IP (default 20/min) → `429` with `Retry-After`. |
 | NFR-4 Privacy | Client IPs stored only as HMAC-SHA256 with a server-side secret. |
-| NFR-5 Resilience | If Redis is unavailable, fall back to Postgres (degraded, not down). |
+| NFR-5 Resilience | If Redis is unavailable, redirects fall back to Postgres (degraded, not down). Each cache read/write fails after at most the 500 ms Redis timeout and is logged, so redirects slow down but keep working. `/actuator/health` reports Redis as `DEGRADED` (HTTP 200); readiness depends on the database only. |
 | NFR-6 Maintainability | Package-by-feature, Flyway-versioned schema, tests run against real Postgres/Redis via Testcontainers. |
-| NFR-7 Observability | Spring Boot Actuator health endpoint (`/actuator/health`). |
+| NFR-7 Observability | `/actuator/health` (with `db` and `redis` components), `/actuator/health/liveness`, `/actuator/health/readiness`. |
 
 ## 3. Assumptions
 

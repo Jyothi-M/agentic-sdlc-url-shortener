@@ -21,6 +21,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       timeout: 500ms               # fail fast so redirects can fall back to Postgres
+      connect-timeout: 500ms
 
   task:
     execution:                     # executor for @Async click recording
@@ -35,8 +36,7 @@ spring:
 
   cache:
     type: redis
-    redis:
-      time-to-live: 24h
+    redis:                         # defaults for any other cache; the link cache is configured in LinkCacheConfig
       cache-null-values: false     # don't cache misses: a 404 must not stick
 
 server:
@@ -54,9 +54,26 @@ management:
     web:
       exposure:
         include: health,info
+  endpoint:
+    health:
+      show-details: always         # no auth in Layer 1; shows db and redis as separate components
+      probes:
+        enabled: true              # /actuator/health/liveness and /actuator/health/readiness
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db   # Redis is a cache: its outage must not take instances out of rotation
+      status:
+        # Redis down is reported as DEGRADED (DegradableRedisHealthIndicator): worse than UP, better than DOWN.
+        order: down,out-of-service,degraded,unknown,up
+        http-mapping:
+          degraded: 200
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
+  link-cache:
+    ttl: ${LINK_CACHE_TTL:24h}     # Redis TTL for short code -> URL (keys "link:<code>")
   short-code:
     length: 7
     max-attempts: 3                # total insert attempts on unique-constraint collision, then 503

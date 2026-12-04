@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.task.TaskRejectedException;
-import org.springframework.test.util.ReflectionTestUtils;
 
 class ClickPublisherTest {
 
@@ -29,11 +28,10 @@ class ClickPublisherTest {
     private final IpHasher ipHasher = new IpHasher(new IpHashProperties("test-secret"));
     private final ClickPublisher publisher =
             new ClickPublisher(events, ipHasher, Clock.fixed(NOW, ZoneOffset.UTC));
-    private final Link link = linkWithId(42L);
 
     @Test
     void publishesEventWithHashedIpAndHeaders() {
-        publisher.linkClicked(link, IP, "Mozilla/5.0", "https://ref.example/");
+        publisher.linkClicked(42L, IP, "Mozilla/5.0", "https://ref.example/");
 
         ArgumentCaptor<LinkClickedEvent> captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
         verify(events).publishEvent(captor.capture());
@@ -47,7 +45,7 @@ class ClickPublisherTest {
 
     @Test
     void eventNeverContainsTheRawIp() {
-        publisher.linkClicked(link, IP, null, null);
+        publisher.linkClicked(42L, IP, null, null);
 
         ArgumentCaptor<LinkClickedEvent> captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
         verify(events).publishEvent(captor.capture());
@@ -58,7 +56,7 @@ class ClickPublisherTest {
     void swallowsPublishFailures() {
         doThrow(new TaskRejectedException("queue full")).when(events).publishEvent(any(Object.class));
 
-        assertThatCode(() -> publisher.linkClicked(link, IP, null, null)).doesNotThrowAnyException();
+        assertThatCode(() -> publisher.linkClicked(42L, IP, null, null)).doesNotThrowAnyException();
     }
 
     @Test
@@ -67,13 +65,7 @@ class ClickPublisherTest {
         when(brokenHasher.hash(any())).thenThrow(new IllegalStateException("boom"));
         ClickPublisher withBrokenHasher = new ClickPublisher(events, brokenHasher, Clock.systemUTC());
 
-        assertThatCode(() -> withBrokenHasher.linkClicked(link, IP, null, null)).doesNotThrowAnyException();
+        assertThatCode(() -> withBrokenHasher.linkClicked(42L, IP, null, null)).doesNotThrowAnyException();
         verify(events, never()).publishEvent(any(Object.class));
-    }
-
-    private static Link linkWithId(long id) {
-        Link link = new Link("abc1234", "https://example.com", NOW);
-        ReflectionTestUtils.setField(link, "id", id);
-        return link;
     }
 }

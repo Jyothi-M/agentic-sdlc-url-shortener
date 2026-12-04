@@ -22,14 +22,16 @@ public class LinkService {
     private final LongUrlValidator urlValidator;
     private final ShortCodeProperties properties;
     private final Clock clock;
+    private final LinkLookup linkLookup;
 
     public LinkService(LinkRepository repository, ShortCodeGenerator generator, LongUrlValidator urlValidator,
-                       ShortCodeProperties properties, Clock clock) {
+                       ShortCodeProperties properties, Clock clock, LinkLookup linkLookup) {
         this.repository = repository;
         this.generator = generator;
         this.urlValidator = urlValidator;
         this.properties = properties;
         this.clock = clock;
+        this.linkLookup = linkLookup;
     }
 
     /**
@@ -60,7 +62,21 @@ public class LinkService {
         throw new ShortCodeExhaustedException(maxAttempts);
     }
 
-    /** @throws LinkNotFoundException if no link has this short code */
+    /**
+     * Resolves a short code for a redirect. Served from the Redis cache when possible.
+     *
+     * @throws LinkNotFoundException if no link has this short code
+     */
+    public LinkTarget resolve(String shortCode) {
+        return linkLookup.findByShortCode(shortCode)
+                .orElseThrow(() -> new LinkNotFoundException(shortCode));
+    }
+
+    /**
+     * Loads the full link from the database (never cached). For the details and stats endpoints.
+     *
+     * @throws LinkNotFoundException if no link has this short code
+     */
     @Transactional(readOnly = true)
     public Link getByShortCode(String shortCode) {
         return repository.findByShortCode(shortCode)

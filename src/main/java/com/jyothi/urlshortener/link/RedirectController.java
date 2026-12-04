@@ -40,14 +40,14 @@ class RedirectController {
     @Operation(summary = "Redirect to the long URL (302)")
     @GetMapping("/{shortCode:[0-9A-Za-z]{1,32}}")
     ResponseEntity<Void> redirect(@PathVariable String shortCode, HttpServletRequest request) {
-        Link link = linkService.getByShortCode(shortCode);
+        LinkTarget link = linkService.resolve(shortCode);
         // Spring also routes HEAD here. HEAD is a probe (link checkers, previews), not a visit.
         if (HttpMethod.GET.matches(request.getMethod())) {
-            clickPublisher.linkClicked(link, request.getRemoteAddr(),
+            clickPublisher.linkClicked(link.id(), request.getRemoteAddr(),
                     request.getHeader(HttpHeaders.USER_AGENT), request.getHeader(HttpHeaders.REFERER));
         }
         return ResponseEntity.status(HttpStatus.FOUND)
-                .location(URI.create(link.getLongUrl()))
+                .location(URI.create(link.longUrl()))
                 .cacheControl(CacheControl.noStore())
                 .build();
     }
