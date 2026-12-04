@@ -197,8 +197,9 @@ class GitWorkspaceIT {
                 .contains("--draft", "--base main", "--head " + branch, "--title sdlc: links expire");
         assertThat(fx.prBody()).isEqualTo("body with checklist");
 
+        // gh prints a hint on stderr (see GitFixture): PR lookup and ready must parse stdout only
         ws.markReadyForReview(run, pr);
-        assertThat(fx.ghCalls()).contains("pr ready 7");
+        assertThat(fx.ghCalls()).contains("pr view 7 --json number,url,isDraft,state", "pr ready 7");
         assertThat(fx.ghCalls()).noneMatch(c -> c.contains("merge"));
     }
 
