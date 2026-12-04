@@ -59,6 +59,9 @@
 6. The long URL is stored as submitted (after validation); no normalization or reachability check.
 7. Click recording is **in-process asynchronous** (Spring event + `@Async` listener on a bounded
    queue): a crash may lose in-flight clicks, and clicks are dropped if the queue is full.
+   On a **graceful** shutdown the executor waits up to 10 s
+   (`spring.task.execution.shutdown.await-termination-period`) for queued clicks to be saved;
+   clicks still queued after that are lost. HEAD requests redirect but are not counted as clicks.
    Acceptable for a take-home; a durable queue would be used in production.
 8. The client IP is taken from the connection, or from `X-Forwarded-For` only when running behind a
    trusted proxy (`server.forward-headers-strategy`).

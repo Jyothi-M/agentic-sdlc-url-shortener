@@ -23,7 +23,7 @@ See `REQUIREMENTS.md` for functional/non-functional requirements, assumptions, a
 
 ```bash
 docker compose up -d          # start Postgres + Redis for local dev
-mvn spring-boot:run           # run the app (http://localhost:8080)
+mvn spring-boot:run           # run the app with the `local` profile (http://localhost:8080)
 mvn verify                    # compile + unit + integration tests (needs Docker for Testcontainers)
 ```
 
@@ -57,7 +57,7 @@ Rules:
 | URL validation | Absolute `http`/`https` with a host, max 2048 chars; **reject URLs pointing at our own host** (`app.base-url`) | Shortening our own short links can create redirect loops and hides the real destination. |
 | Duplicate long URLs | Each submission gets a **new code** | Keeps creation a pure insert (no lookup/dedup race), and per-submission analytics stay separate. |
 | Auth | **None** for now | Out of scope for Layer 1. Rate limiting is the abuse control. |
-| IP storage | Store **HMAC-SHA256(ip, secret)** hex in `click_event.ip_hash`; **never** the raw IP | Privacy. A plain SHA-256 of an IPv4 address is reversible by brute force (only 2^32 inputs), so a server-side secret (`app.analytics.ip-hash-secret`) is required. |
+| IP storage | Store **HMAC-SHA256(ip, secret)** hex in `click_event.ip_hash`; **never** the raw IP | Privacy. A plain SHA-256 of an IPv4 address is reversible by brute force (only 2^32 inputs), so a server-side secret (`app.analytics.ip-hash-secret`) is required. Startup fails if the dev default is used outside the `local`/`test` profiles. |
 | Click recording | `link/` publishes a `LinkClickedEvent` (IP already hashed); `analytics/` saves it in an `@Async` `@EventListener` on a bounded executor | Redirect latency is unaffected and a failure (hashing, full queue, DB error) is logged and the click dropped; it never fails the redirect. |
 | Caching | Redis cache-aside for code → URL lookups | Redirect is the hot path; mappings are immutable today, so caching is safe. |
 | Rate limiting | Bucket4j token bucket, per client IP, on link creation | Prevents abuse of the write endpoint without needing auth. |
@@ -84,5 +84,5 @@ Do not add these features unless the task explicitly asks for them.
   Feature packages signal HTTP errors by throwing subclasses of Spring's `ErrorResponseException`
   (e.g. `LinkNotFoundException`), so `common/` never imports feature exception types.
 - Integration tests extend `IntegrationTestBase` (shared Postgres + Redis containers, started once
-  per JVM). Don't assume an empty database: use unique short codes per test.
+  per JVM, `test` profile). Don't assume an empty database: use unique short codes per test.
 - Keep `mvn verify` green before considering a task done.

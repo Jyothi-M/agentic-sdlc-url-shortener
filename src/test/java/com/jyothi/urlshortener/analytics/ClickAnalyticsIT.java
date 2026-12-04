@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,6 +61,23 @@ class ClickAnalyticsIT extends IntegrationTestBase {
         assertThat(click.getUserAgent()).isEqualTo("TestAgent/1.0");
         assertThat(click.getReferrer()).isEqualTo("https://ref.example/page");
         assertThat(click.getClickedAt()).isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
+    }
+
+    @Test
+    void headRedirectsButRecordsNoClick() throws Exception {
+        Link link = newLink();
+
+        mvc.perform(head("/{code}", link.getShortCode()))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", link.getLongUrl()))
+                .andExpect(header().string("Cache-Control", "no-store"));
+        // A GET afterwards is recorded. Once it lands, the count must stay at exactly 1: a click
+        // from the HEAD, had one been published, would have been saved by then too.
+        redirect(link, "198.51.100.5", null, null);
+
+        await().atMost(WAIT).until(() -> clicks.countByLinkId(link.getId()) == 1);
+        await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(3))
+                .until(() -> clicks.countByLinkId(link.getId()) == 1);
     }
 
     @Test
