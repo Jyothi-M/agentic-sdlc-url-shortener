@@ -1,0 +1,30 @@
+# SDLC orchestrator (Layer 2)
+
+An agentic SDLC orchestrator. It takes a plain-English requirement and drives it through a DAG of SDLC stages, ending
+in a **draft pull request that changes only `service/**`**. Agents do the work; humans approve at checkpoints and
+merge.
+
+> **Status:** design and scaffold. The engine is not implemented yet; the app starts, connects to Postgres and
+> reports health.
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the design, with diagrams of the DAG and state machines.
+- [REQUIREMENTS.md](REQUIREMENTS.md): each assignment requirement and how it's met.
+- [CLAUDE.md](CLAUDE.md): conventions for working in this module.
+- [src/main/resources/workflows/sdlc.yml](src/main/resources/workflows/sdlc.yml): the workflow DAG.
+
+## Run locally
+
+Requires Java 21 and Docker. Commands run from `orchestrator/`.
+
+```bash
+docker compose up -d          # Postgres on localhost:5433 (service/ uses 5432)
+./mvnw spring-boot:run        # http://localhost:8081, health at /actuator/health, Swagger UI at /swagger-ui.html
+```
+
+## Test
+
+```bash
+./mvnw verify                 # unit tests + Testcontainers integration tests (needs Docker)
+```
+
+CI runs the same command in the `orchestrator` job of [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml).

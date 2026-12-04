@@ -7,7 +7,7 @@ A take-home assignment in two layers, kept in one repository:
 | Layer | Directory | What it is | Status |
 |---|---|---|---|
 | **1** | [`service/`](service/) | A URL shortener with click analytics (Spring Boot 3.5, Java 21, PostgreSQL, Redis). It's a small, conventional, well-tested codebase built to be changed by an agent. | Done |
-| **2** | `orchestrator/` | An agentic SDLC orchestrator that makes **brownfield changes** to `service/`, such as adding custom aliases or link expiry: plan, implement, test, open a pull request. | Planned |
+| **2** | [`orchestrator/`](orchestrator/) | An agentic SDLC orchestrator that makes **brownfield changes** to `service/`, such as adding custom aliases or link expiry. It drives a requirement through a DAG of SDLC stages, with human approvals, and ends in a draft pull request. | Design + scaffold |
 
 ## Repository layout
 
@@ -22,8 +22,16 @@ A take-home assignment in two layers, kept in one repository:
 │   ├── README.md             how to run, API, configuration, testing
 │   ├── REQUIREMENTS.md       requirements, assumptions, open questions
 │   └── CLAUDE.md             conventions for agents working in service/
-├── orchestrator/             Layer 2 (coming)
-├── .github/workflows/ci.yml  CI: one job per module (currently: service)
+├── orchestrator/             Layer 2: the SDLC orchestrator (self-contained Maven project)
+│   ├── src/                  engine packages (workflow/, run/, agent/, gate/, policy/, artifact/, …) and tests
+│   ├── src/main/resources/workflows/sdlc.yml   the SDLC DAG
+│   ├── docs/ARCHITECTURE.md  design: DAG, state machines, controls, audit, metrics
+│   ├── docker-compose.yml    Postgres on port 5433
+│   ├── pom.xml, mvnw
+│   ├── README.md             how to run and test
+│   ├── REQUIREMENTS.md       assignment requirements → how they're met
+│   └── CLAUDE.md             conventions for working in orchestrator/
+├── .github/workflows/ci.yml  CI: one job per module (service, orchestrator)
 ├── CLAUDE.md                 repo-level rules for agents
 └── README.md                 this file
 ```
@@ -43,12 +51,18 @@ scripts/smoke-test.sh            # in another terminal
 
 ## Layer 2: the orchestrator
 
-Not built yet. It will live in `orchestrator/`, with its own README, and get its own CI job. It will
-change `service/` only through pull requests that must pass the service's CI.
-Agents it runs may modify only `service/**` (see [CLAUDE.md](CLAUDE.md)).
+Design and scaffold so far; the engine isn't implemented yet. It takes a plain-English requirement, runs it
+through intake, ambiguity check, impact analysis, design, implementation, parallel tests/docs/policy scan,
+validation and release readiness, and opens a **draft** PR from the baseline tag `v1.1-layer1`. Humans approve
+high-impact designs and the final result; merging stays human. Agents it runs may modify only `service/**`
+(see [CLAUDE.md](CLAUDE.md)).
+
+- [orchestrator/README.md](orchestrator/README.md): how to run and test.
+- [orchestrator/docs/ARCHITECTURE.md](orchestrator/docs/ARCHITECTURE.md): the design, with diagrams.
+- [orchestrator/REQUIREMENTS.md](orchestrator/REQUIREMENTS.md): requirements and how they're met.
 
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request to `main`, with one
-job per module. Today the `service` job runs `./mvnw verify` in `service/`, using Testcontainers for real
-PostgreSQL and Redis.
+job per module, in parallel: `service` and `orchestrator` each run `./mvnw verify` in their own directory, using
+Testcontainers for real PostgreSQL (and Redis for the service).

@@ -1,0 +1,21 @@
+# Orchestrator dependencies for local dev: `docker compose up -d` (from orchestrator/).
+# Postgres listens on host port 5433 so it can run next to service/'s Postgres on 5432.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orchestrator
+      POSTGRES_USER: orchestrator
+      POSTGRES_PASSWORD: orchestrator
+    ports:
+      - "5433:5432"
+    volumes:
+      - orchestrator-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orchestrator -d orchestrator"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  orchestrator-postgres-data:

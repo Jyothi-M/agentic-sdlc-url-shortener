@@ -5,6 +5,9 @@
 .env.*
 !.env.example
 
+# Generated run reports (orchestrator/runs/<runId>.md); curated examples go in orchestrator/docs/
+orchestrator/runs/
+
 # Build output
 target/
 *.class
