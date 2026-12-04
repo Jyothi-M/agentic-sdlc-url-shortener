@@ -1,0 +1,119 @@
+# The SDLC workflow: a DAG of stages. Loaded and validated at startup (unique ids, known dependencies,
+# agents and gates, no cycles). See docs/ARCHITECTURE.md for semantics.
+#
+# Stage fields
+#   dependsOn         stages that must be SUCCEEDED or SKIPPED first (a join if more than one)
+#   agent             who executes it: an Agent bean name, or a built-in action (builtin:*), or none
+#   fallbackAgent     tried once when retries with `agent` are exhausted
+#   entryGates        checked before the stage starts; failure = attempt fails
+#   exitGates         checked after the agent returns; failure = attempt fails (hard policy violations: no retry)
+#   retry             maxAttempts (incl. first), backoff (initial, multiplier, max)
+#   requiresApproval  always | when-high-impact | never
+#   timeout           per attempt
+#   rollback          compensation run (in reverse order) if the run rolls back
+#   reworkTarget      for approval stages: where "reject with feedback" re-plans from
+#   writeScope        paths this stage may change (subset of app.target.allowed-paths)
+name: sdlc
+version: 1
+
+defaults:
+  retry: { maxAttempts: 3, backoff: { initial: 2s, multiplier: 2.0, max: 30s } }
+  timeout: 10m
+  requiresApproval: never
+  rollback: none
+
+stages:
+  - id: intake
+    agent: claude-api
+    entryGates: [ requirement-present ]
+    exitGates: [ artifact-present:requirement-spec, schema-valid:requirement-spec ]
+
+  - id: ambiguity-check
+    dependsOn: [ intake ]
+    agent: claude-api
+    exitGates: [ artifact-present:ambiguity-report ]
+    # Open questions in the report pause the run (AWAITING_CLARIFICATION). An answer is a new artifact
+    # version, which invalidates this stage and everything downstream; the stage re-runs with the answers.
+
+  - id: impact-analysis
+    dependsOn: [ ambiguity-check ]
+    agent: claude-api
+    entryGates: [ no-open-clarifications ]
+    exitGates: [ artifact-present:impact-report, schema-valid:impact-report ]
+    # impact-report.highImpact = schemaMigration | security | newDependency (any true => high impact)
+
+  - id: design
+    dependsOn: [ impact-analysis ]
+    agent: claude-api
+    exitGates: [ artifact-present:design-doc ]
+
+  - id: design-approval
+    dependsOn: [ design ]
+    agent: none
+    requiresApproval: when-high-impact          # not high impact => SKIPPED (auto, recorded as a decision)
+    reworkTarget: design
+    timeout: 7d
+
+  - id: implementation
+    dependsOn: [ design-approval ]
+    agent: claude-code
+    fallbackAgent: claude-code-conservative     # smaller-diff prompt, narrower tools
+    retry: { maxAttempts: 2, backoff: { initial: 5s, multiplier: 2.0, max: 1m } }
+    timeout: 30m
+    writeScope: [ "service/**" ]
+    entryGates: [ design-approved-or-skipped, worktree-clean ]
+    exitGates: [ policy:allowed-paths, policy:no-applied-migration-edits, policy:no-secrets, policy:max-diff-size, builtin:compiles ]
+    rollback: reset-worktree
+
+  # --- parallel fan-out: each in its own worktree from the implementation commit, disjoint write scopes ---
+  - id: tests
+    dependsOn: [ implementation ]
+    agent: claude-code
+    timeout: 20m
+    writeScope: [ "service/src/test/**" ]
+    exitGates: [ policy:write-scope, policy:no-secrets, builtin:compiles ]
+    rollback: drop-worktree
+
+  - id: docs
+    dependsOn: [ implementation ]
+    agent: claude-api
+    writeScope: [ "service/**/*.md", "service/docs/**" ]
+    exitGates: [ policy:write-scope, policy:no-secrets ]
+    rollback: drop-worktree
+
+  - id: policy-scan
+    dependsOn: [ implementation ]
+    agent: builtin:policy-scan                  # read-only; full guardrail scan of the implementation diff
+    retry: { maxAttempts: 1 }
+    requiresApproval: when-high-impact          # e.g. an undeclared new dependency => human approval
+    exitGates: [ policy:no-violations ]
+
+  # --- synchronization ---
+  - id: join
+    dependsOn: [ tests, docs, policy-scan ]
+    agent: builtin:merge                        # merge stage commits in a fixed order; conflict = failure
+    retry: { maxAttempts: 1 }
+    exitGates: [ merged-cleanly ]
+    rollback: reset-worktree
+
+  - id: validation
+    dependsOn: [ join ]
+    agent: builtin:mvn-verify                   # ./mvnw -B verify in service/ of the merged worktree
+    retry: { maxAttempts: 1 }                   # deterministic: on failure, re-plan from implementation
+    timeout: 20m
+    exitGates: [ build-green ]
+    onFailure: { replanFrom: implementation }   # failure report becomes implementation feedback (max-replans)
+
+  - id: release-readiness
+    dependsOn: [ validation ]
+    agent: claude-api                           # checklist + risk summary; then builtin push + draft PR
+    entryGates: [ build-green, policy-clean ]
+    exitGates: [ artifact-present:release-checklist, pr-open ]
+    rollback: close-pr-and-delete-branch
+
+  - id: final-approval
+    dependsOn: [ release-readiness ]
+    agent: none
+    requiresApproval: always                    # approve => PR marked ready for review; merging stays human
+    reworkTarget: implementation
+    timeout: 7d

@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: sdlc-orchestrator
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/orchestrator}   # 5433: service/ uses 5432
+    username: ${DB_USERNAME:orchestrator}
+    password: ${DB_PASSWORD:orchestrator}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate           # Flyway owns the schema
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8081}               # service/ uses 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# Orchestrator settings. Bound to @ConfigurationProperties records when the engine is implemented;
+# see docs/ARCHITECTURE.md for what each one controls.
+app:
+  workflow:
+    definition: classpath:workflows/sdlc.yml   # validated at startup: acyclic, known deps/agents/gates
+  target:
+    repo-path: ${TARGET_REPO_PATH:..}           # repository the runs change (this monorepo)
+    base-ref: ${TARGET_BASE_REF:v1.1-layer1}    # every run branches from here
+    allowed-paths: [ "service/**" ]             # the only paths a run may change
+    module-dir: service                         # where validation runs ./mvnw verify
+    worktree-root: ${WORKTREE_ROOT:${java.io.tmpdir}/sdlc-worktrees}
+    branch-prefix: sdlc/
+  scheduler:
+    max-parallel-stages: 4                      # bounded executor for READY stages
+  budgets:                                      # safe-stop: exceeding any one HALTs the run (+ rollback)
+    max-wall-time: 2h                           # excludes time spent waiting for humans
+    max-agent-calls: 60
+    max-retries: 10                             # total retries across all stages of a run
+    max-replans: 3                              # re-plans triggered by feedback (rejections, failed validation)
+  safety:
+    kill-switch: ${KILL_SWITCH:false}           # true: refuse new runs and HALT running ones
+  policy:
+    max-diff-lines: 1500
+    migration-dir: service/src/main/resources/db/migration
+  reports:
+    dir: ${REPORTS_DIR:runs}                    # Markdown run reports: <dir>/<runId>.md

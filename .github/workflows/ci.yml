@@ -14,9 +14,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# One job per module, each self-contained and running inside its own directory. To add the Layer 2
-# orchestrator, add an `orchestrator:` job next to `service:` with
-# `defaults.run.working-directory: orchestrator` and its own toolchain, cache and report paths.
+# One job per module, each self-contained and running inside its own directory. The jobs are
+# independent and run in parallel; a new module gets its own job with its own working directory,
+# cache key and report paths.
 jobs:
   service:
     name: 'service: mvn verify'
@@ -48,4 +48,36 @@ jobs:
           path: |
             service/target/surefire-reports/
             service/target/failsafe-reports/
+          retention-days: 7
+
+  orchestrator:
+    name: 'orchestrator: mvn verify'
+    runs-on: ubuntu-latest  # has Docker, which Testcontainers needs for Postgres
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: orchestrator
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: orchestrator/pom.xml
+
+      - name: Build and test
+        run: ./mvnw -B -ntp verify
+
+      # `uses:` steps ignore defaults.run.working-directory, so these paths include orchestrator/.
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orchestrator-test-reports
+          path: |
+            orchestrator/target/surefire-reports/
+            orchestrator/target/failsafe-reports/
           retention-days: 7

@@ -5,8 +5,8 @@ Repository-level guidance for Claude Code and any other agent. This is a monorep
 | Path | Contents | Guidance |
 |---|---|---|
 | `service/` | Layer 1: URL shortener (Spring Boot, Maven) | **Read `service/CLAUDE.md`** before changing anything there |
-| `orchestrator/` | Layer 2: agentic SDLC orchestrator (not built yet) | Its own `CLAUDE.md`, when it exists |
-| `.github/workflows/ci.yml` | CI, one job per module | |
+| `orchestrator/` | Layer 2: agentic SDLC orchestrator (Spring Boot, Maven; design + scaffold) | **Read `orchestrator/CLAUDE.md`** before changing anything there |
+| `.github/workflows/ci.yml` | CI, one job per module (`service`, `orchestrator`) | |
 
 ## Rules
 
