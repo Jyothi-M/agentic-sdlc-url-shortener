@@ -1,6 +1,6 @@
 # URL Shortener
 
-[![CI](https://github.com/Jyothi-M/url-shortener/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyothi-M/url-shortener/actions/workflows/ci.yml)
+[![CI](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml)
 
 A URL shortener with click analytics, built with Spring Boot 3.5, Java 21, PostgreSQL 16 and Redis 7.
 

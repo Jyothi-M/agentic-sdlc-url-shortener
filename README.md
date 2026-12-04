@@ -1,6 +1,6 @@
 # URL Shortener + Agentic SDLC Orchestrator
 
-[![CI](https://github.com/Jyothi-M/url-shortener/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyothi-M/url-shortener/actions/workflows/ci.yml)
+[![CI](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyothi-M/agentic-sdlc-url-shortener/actions/workflows/ci.yml)
 
 A take-home assignment in two layers, kept in one repository:
 
