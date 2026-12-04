@@ -28,13 +28,13 @@ public class ClickPublisher {
         this.clock = clock;
     }
 
-    public void linkClicked(Link link, String clientIp, String userAgent, String referrer) {
+    public void linkClicked(long linkId, String clientIp, String userAgent, String referrer) {
         try {
             events.publishEvent(new LinkClickedEvent(
-                    link.getId(), clock.instant(), ipHasher.hash(clientIp), userAgent, referrer));
+                    linkId, clock.instant(), ipHasher.hash(clientIp), userAgent, referrer));
         } catch (RuntimeException e) {
             // Deliberately does not log the IP. Covers hashing failures and a full async queue.
-            log.warn("Could not record click for link {}: {}", link.getId(), e.toString());
+            log.warn("Could not record click for link {}: {}", linkId, e.toString());
         }
     }
 }

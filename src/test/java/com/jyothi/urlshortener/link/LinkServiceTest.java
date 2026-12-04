@@ -27,12 +27,14 @@ class LinkServiceTest {
 
     private final LinkRepository repository = mock(LinkRepository.class);
     private final ShortCodeGenerator generator = mock(ShortCodeGenerator.class);
+    private final LinkLookup linkLookup = mock(LinkLookup.class);
     private final LinkService service = new LinkService(
             repository,
             generator,
             new LongUrlValidator(new AppProperties(URI.create("https://sho.rt"))),
             new ShortCodeProperties(7, 3),
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            linkLookup);
 
     @Test
     void createStoresUrlUnderGeneratedCode() {
@@ -116,6 +118,23 @@ class LinkServiceTest {
         when(repository.findByShortCode("missing")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getByShortCode("missing"))
+                .isInstanceOf(LinkNotFoundException.class)
+                .hasMessageContaining("missing");
+    }
+
+    @Test
+    void resolveReturnsCachedOrLoadedTarget() {
+        LinkTarget target = new LinkTarget(7L, "abc1234", URL);
+        when(linkLookup.findByShortCode("abc1234")).thenReturn(Optional.of(target));
+
+        assertThat(service.resolve("abc1234")).isEqualTo(target);
+    }
+
+    @Test
+    void resolveThrowsWhenMissing() {
+        when(linkLookup.findByShortCode("missing")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.resolve("missing"))
                 .isInstanceOf(LinkNotFoundException.class)
                 .hasMessageContaining("missing");
     }
