@@ -1,0 +1,7 @@
+# Shared by all integration tests (see IntegrationTestBase). Every MockMvc request comes from
+# 127.0.0.1, so the create-links limit is raised here to keep unrelated tests from hitting 429.
+# RateLimitIT tests the real behaviour with the small-rate-limit profile.
+app:
+  rate-limit:
+    create-links:
+      capacity: 100000

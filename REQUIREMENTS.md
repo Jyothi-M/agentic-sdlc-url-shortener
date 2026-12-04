@@ -42,7 +42,7 @@
 |---|---|
 | NFR-1 Performance | Redirect lookups are served from Redis on a cache hit (cache-aside, key `link:<code>`, TTL `app.link-cache.ttl`, default 24 h); only a miss queries Postgres. Unknown codes are never cached. Target p95 < 50 ms in-region. |
 | NFR-2 Uniqueness | Short codes are unique, enforced by a DB constraint; collisions retried up to 3 times. |
-| NFR-3 Abuse protection | Link creation is rate-limited per client IP (default 20/min) → `429` with `Retry-After`. |
+| NFR-3 Abuse protection | `POST /api/v1/links` is rate-limited per client IP: token bucket, burst 20, refilled evenly over 1 min (`app.rate-limit.create-links.*`). Over the limit → `429` ProblemDetail with `Retry-After` (seconds until the next token). Allowed requests get `X-RateLimit-Remaining`. Every create attempt counts, including invalid ones. Redirects and stats are never limited. |
 | NFR-4 Privacy | Client IPs stored only as HMAC-SHA256 with a server-side secret. |
 | NFR-5 Resilience | If Redis is unavailable, redirects fall back to Postgres (degraded, not down). Each cache read/write fails after at most the 500 ms Redis timeout and is logged, so redirects slow down but keep working. `/actuator/health` reports Redis as `DEGRADED` (HTTP 200); readiness depends on the database only. |
 | NFR-6 Maintainability | Package-by-feature, Flyway-versioned schema, tests run against real Postgres/Redis via Testcontainers. |
@@ -65,7 +65,12 @@
    Acceptable for a take-home; a durable queue would be used in production.
 8. The client IP is taken from the connection, or from `X-Forwarded-For` only when running behind a
    trusted proxy (`server.forward-headers-strategy`).
-9. Rate limiting is **per application instance** (in-memory buckets). Fine for a single instance.
+9. Rate limiting is **per application instance** (in-memory buckets). Fine for a single instance;
+   with N instances behind a load balancer a client effectively gets up to N× the limit. Buckets
+   are kept in a Caffeine cache bounded to 100k clients and dropped after 10 min idle, so memory
+   stays flat under a flood of distinct IPs. **Production option:** move buckets to Redis with
+   Bucket4j's `ProxyManager` (e.g. `bucket4j-redis` with Lettuce) for one shared limit across
+   instances; this adds a Redis round trip to each create and needs a policy for Redis outages.
 10. Single region, single Postgres primary.
 
 ## 4. Open questions

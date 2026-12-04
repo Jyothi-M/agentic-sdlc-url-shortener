@@ -78,9 +78,11 @@ app:
     length: 7
     max-attempts: 3                # total insert attempts on unique-constraint collision, then 503
   rate-limit:
-    create-links:
-      capacity: 20                 # requests per client IP...
-      refill-period: 1m            # ...per this window
+    create-links:                  # POST /api/v1/links only; redirects and stats are never limited
+      capacity: 20                 # burst size per client IP; tokens refill evenly...
+      refill-period: 1m            # ...so that `capacity` tokens come back over this period
+    max-tracked-clients: 100000    # bucket map bound: memory stays flat even if many IPs hit us
+    idle-expiry: 10m               # drop a client's bucket after this long without requests (must be >= refill-period)
   analytics:
     # HMAC key for hashing client IPs. MUST be overridden in any real environment: startup fails
     # if this default is used outside the "local" or "test" profile (see IpHashSecretGuard).

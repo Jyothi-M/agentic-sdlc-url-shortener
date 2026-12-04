@@ -1,0 +1,7 @@
+# Small, non-refilling (within a test run) limit so RateLimitIT can exhaust it in a few requests.
+app:
+  rate-limit:
+    create-links:
+      capacity: 3
+      refill-period: 1h
+    idle-expiry: 1h
