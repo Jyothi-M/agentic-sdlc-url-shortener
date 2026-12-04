@@ -1,4 +1,25 @@
+# Full system: `docker compose up --build` (needs IP_HASH_SECRET in .env; see .env.example).
+# Dependencies only, for `mvn spring-boot:run`: `docker compose up -d postgres redis`.
 services:
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/urlshortener
+      DB_USERNAME: urlshortener
+      DB_PASSWORD: urlshortener
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      # From .env or the shell. Never commit a real value. Empty -> the app fails to start.
+      IP_HASH_SECRET: ${IP_HASH_SECRET:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
     environment:

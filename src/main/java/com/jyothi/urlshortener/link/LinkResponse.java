@@ -1,10 +1,17 @@
 package com.jyothi.urlshortener.link;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.net.URI;
 import java.time.Instant;
 
 /** A short link as returned by the API. */
-public record LinkResponse(String shortCode, String shortUrl, String longUrl, Instant createdAt) {
+public record LinkResponse(
+        @Schema(description = "7-character base62 code, case-sensitive", example = "Ab3dE9x") String shortCode,
+        @Schema(description = "Full short link to share", example = "http://localhost:8080/Ab3dE9x") String shortUrl,
+        @Schema(description = "Destination URL, as submitted",
+                example = "https://example.com/some/very/long/path?with=query")
+        String longUrl,
+        @Schema(description = "Creation time (UTC)", example = "2026-12-03T10:15:30Z") Instant createdAt) {
 
     static LinkResponse from(Link link, URI baseUrl) {
         return new LinkResponse(link.getShortCode(), shortUrl(baseUrl, link.getShortCode()),

@@ -1,12 +1,20 @@
 package com.jyothi.urlshortener.link;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>The path only matches alphanumerics, so paths like {@code /swagger-ui.html} or
  * {@code /favicon.ico} never reach this controller.
  */
+@Tag(name = "Redirect", description = "Follow a short link")
 @RestController
 class RedirectController {
 
@@ -37,9 +46,28 @@ class RedirectController {
         this.clickPublisher = clickPublisher;
     }
 
-    @Operation(summary = "Redirect to the long URL (302)")
+    @Operation(summary = "Redirect to the long URL (302)",
+            description = "Each GET records one click, asynchronously. HEAD gets the same redirect but is not "
+                    + "counted. Never rate-limited. Swagger UI's \"Try it out\" follows the redirect, so use curl "
+                    + "to see the 302 itself.")
+    @ApiResponse(responseCode = "302", description = "Redirect to the long URL",
+            headers = {
+                    @Header(name = "Location", description = "The long URL",
+                            schema = @Schema(type = "string",
+                                    example = "https://example.com/some/very/long/path?with=query")),
+                    @Header(name = "Cache-Control", description = "Always no-store, so every click reaches the service",
+                            schema = @Schema(type = "string", example = "no-store"))
+            })
+    @ApiResponse(responseCode = "404", description = "No link with this short code",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(name = "notFound", value = LinkApiExamples.NOT_FOUND)))
     @GetMapping("/{shortCode:[0-9A-Za-z]{1,32}}")
-    ResponseEntity<Void> redirect(@PathVariable String shortCode, HttpServletRequest request) {
+    ResponseEntity<Void> redirect(
+            @Parameter(description = "Short code (case-sensitive, letters and digits)",
+                    example = LinkApiExamples.SHORT_CODE)
+            @PathVariable String shortCode,
+            HttpServletRequest request) {
         LinkTarget link = linkService.resolve(shortCode);
         // Spring also routes HEAD here. HEAD is a probe (link checkers, previews), not a visit.
         if (HttpMethod.GET.matches(request.getMethod())) {
