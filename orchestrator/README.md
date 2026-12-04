@@ -21,6 +21,9 @@ docker compose up -d          # Postgres on localhost:5433 (service/ uses 5432)
 ./mvnw spring-boot:run        # http://localhost:8081, health at /actuator/health, Swagger UI at /swagger-ui.html
 ```
 
+The web dashboard is at <http://localhost:8081/>. It covers runs, the live DAG, approvals, the audit trail and
+metrics; see [docs/ARCHITECTURE.md §16](docs/ARCHITECTURE.md#16-human-interface-dashboard-api-cli-run-report).
+
 ## Test
 
 ```bash

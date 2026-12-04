@@ -50,6 +50,7 @@ docker compose up -d                  # Postgres on localhost:5433 (service/ use
 ./mvnw verify                         # compile + unit + integration tests (needs Docker for Testcontainers)
 ```
 
+Dashboard: `http://localhost:8081/` (static files in `src/main/resources/static/`, see `docs/ARCHITECTURE.md` §16) ·
 Swagger UI: `http://localhost:8081/swagger-ui.html` · OpenAPI JSON: `/v3/api-docs`
 
 ## Architecture: package by feature
