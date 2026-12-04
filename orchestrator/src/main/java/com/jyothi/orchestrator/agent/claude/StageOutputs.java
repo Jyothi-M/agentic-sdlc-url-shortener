@@ -33,7 +33,9 @@ public final class StageOutputs {
     private static Map<String, Map<String, List<Field>>> schemas() {
         Map<String, Map<String, List<Field>>> s = new LinkedHashMap<>();
         s.put("intake", Map.of("requirement-spec", List.of(
-                new Field("summary", Type.STRING), new Field("acceptanceCriteria", Type.ARRAY))));
+                new Field("summary", Type.STRING), new Field("acceptanceCriteria", Type.ARRAY),
+                // the readings intake chose where the requirement allowed several; ambiguity-check asks about the inferred ones
+                new Field("interpretations", Type.ARRAY))));
         s.put("ambiguity-check", Map.of("ambiguity-report", List.of(new Field("openQuestions", Type.ARRAY))));
         s.put("impact-analysis", Map.of("impact-report", List.of(
                 new Field("highImpact.schemaMigration", Type.BOOLEAN),

@@ -218,7 +218,8 @@ class RealAgentsEndToEndIT {
                 cat "$DIR/$STAGE.json"
                 """);
         respond("intake", """
-                {"requirement-spec": {"summary": "Links can expire", "acceptanceCriteria": ["expired links return 410"]}}""");
+                {"requirement-spec": {"summary": "Links can expire", "acceptanceCriteria": ["expired links return 410"],
+                  "interpretations": []}}""");
         respond("ambiguity-check", "{\"ambiguity-report\": {\"openQuestions\": []}}");
         respond("impact-analysis", """
                 {"impact-report": {"highImpact": {"schemaMigration": false, "security": false, "newDependency": false},

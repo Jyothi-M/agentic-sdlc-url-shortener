@@ -475,8 +475,8 @@ claude -p --output-format json --max-turns <n> [--model <m>]
 
 | Stage | Artifacts in the JSON block |
 |---|---|
-| intake | `requirement-spec {summary, acceptanceCriteria[]}` |
-| ambiguity-check | `ambiguity-report {openQuestions[{id, text}]}`: non-empty → `NEEDS_HUMAN` (clarification pause) |
+| intake | `requirement-spec {summary, acceptanceCriteria[], interpretations[{choice, alternatives[], basis: stated\|clarified\|inferred}]}`: intake must not resolve an ambiguous requirement silently; every reading it chose is declared |
+| ambiguity-check | `ambiguity-report {openQuestions[{id, text}]}`: non-empty → `NEEDS_HUMAN` (clarification pause). It checks **scope** first (the raw requirement against intake's spec: every `inferred` choice that changes what gets built becomes a question), then behaviour inside that scope |
 | impact-analysis | `impact-report {highImpact{schemaMigration, security, newDependency}, rationale, declaredDependencies[]}` |
 | design | `design-doc {markdown}` plus optional `decisions[{summary, rationale}]` (recorded as `DESIGN_CHOICE`) |
 | implementation, tests, docs | `<stage>-report {summary}`; the code itself is the worktree diff, committed by the orchestrator |
