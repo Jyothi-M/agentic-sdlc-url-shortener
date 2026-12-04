@@ -11,6 +11,9 @@
   the mapping. On a short code collision it retries with a new code, up to 3 attempts in total, then
   returns `503`.
 - With an `alias` (custom short code, FR-1a): the alias itself is the short code.
+- Returns `201 Created`, a `Location` header, and `{ shortCode, shortUrl, longUrl, createdAt }`.
+- Submitting the same long URL again creates a **new, different** short code.
+- Invalid input → `400 Bad Request` (RFC 7807 problem detail).
 
 ### FR-1a Custom alias
 - Only at creation; links stay immutable (no endpoint to add or change an alias later).
@@ -27,12 +30,9 @@
   requests for the same alias give exactly one `201` and one `409`. No retry, no fallback to a random code.
 - First come, first served, under the same rate limit as every other create (NFR-3).
 - Aliased links redirect, are cached and are counted in stats exactly like generated codes.
-- Returns `201 Created`, a `Location` header, and `{ shortCode, shortUrl, longUrl, createdAt }`.
-- Submitting the same long URL again creates a **new, different** short code.
-- Invalid input → `400 Bad Request` (RFC 7807 problem detail).
 
 ### FR-2 Redirect
-- `GET /{shortCode}` → `302 Found` with `Location: <longUrl>` and `Cache-Control: no-store`.
+- `GET /{shortCode}` (1-32 letters, digits, `-` or `_`) → `302 Found` with `Location: <longUrl>` and `Cache-Control: no-store`.
 - Unknown code → `404 Not Found`.
 - Every successful redirect records one click event (FR-3).
 
