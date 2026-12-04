@@ -58,6 +58,7 @@ Rules:
 |---|---|---|
 | Short code | 7-char random **base62** via `SecureRandom` | 62^7 ≈ 3.5 trillion codes; random (not sequential) so codes are not enumerable/guessable. |
 | Uniqueness | `UNIQUE` constraint on `url_mapping.short_code`; on violation retry with a new code, **3 attempts in total** (`app.short-code.max-attempts`), then fail with 503 | The DB is the source of truth for uniqueness; no check-then-insert race. Collisions are astronomically rare, so 3 attempts is plenty. |
+| Custom alias | Optional `alias` on `POST /api/v1/links`, stored as the `short_code`. 3-32 chars `^[0-9A-Za-z](?:[0-9A-Za-z_-]{1,30})[0-9A-Za-z]$`, case-sensitive; reserved (case-insensitive, `Locale.ROOT`): `api, actuator, swagger-ui, swagger, v3, health, error, admin`. Checked by `AliasValidator` (400 `InvalidAliasException`). Taken → **409** `AliasTakenException` from the UNIQUE constraint violation, **no retry, no fallback**. Redirect route is `/{shortCode:[0-9A-Za-z_-]{1,32}}`. | The DB constraint makes concurrent claims safe without check-then-insert. The reserved list keeps aliases off route/tooling names; `.` and `/` are never allowed, so static and API paths can't be shadowed. |
 | Redirect status | **302 Found** (never 301) + `Cache-Control: no-store` | 301 is cached by browsers, so repeat clicks would never hit us and analytics would undercount. |
 | URL validation | Absolute `http`/`https` with a host, max 2048 chars; **reject URLs pointing at our own host** (`app.base-url`) | Shortening our own short links can create redirect loops and hides the real destination. |
 | Duplicate long URLs | Each submission gets a **new code** | Keeps creation a pure insert (no lookup/dedup race), and per-submission analytics stay separate. |
@@ -71,7 +72,6 @@ Rules:
 
 ## Deliberately NOT built yet (reserved for the Layer 2 brownfield demo)
 
-- **Custom aliases** — not implemented. `short_code` is `VARCHAR(32)` so aliases fit without a column change.
 - **Link expiry** — not implemented, but `url_mapping.expires_at` (nullable `TIMESTAMPTZ`) already exists
   and is currently always `NULL`. When expiry is added: the resolve path must treat expired links as
   not found/gone, and the Redis cache TTL must not outlive `expires_at` (add `expiresAt` to `LinkTarget`

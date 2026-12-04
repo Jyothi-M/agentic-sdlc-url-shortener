@@ -31,8 +31,10 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>The client IP is the connection's remote address. Behind a trusted proxy, set
  * {@code server.forward-headers-strategy} so Spring resolves it from {@code X-Forwarded-For}.
  *
- * <p>The path only matches alphanumerics, so paths like {@code /swagger-ui.html} or
- * {@code /favicon.ico} never reach this controller.
+ * <p>The path only matches 1-32 letters, digits, {@code -} and {@code _} (generated codes and custom
+ * aliases), so paths with a {@code .} or {@code /} like {@code /swagger-ui.html}, {@code /favicon.ico}
+ * or {@code /v3/api-docs} never reach this controller. Literal mappings such as {@code /error} take
+ * precedence over this pattern, and {@link AliasValidator} stops aliases from claiming those names.
  */
 @Tag(name = "Redirect", description = "Follow a short link")
 @RestController
@@ -62,9 +64,9 @@ class RedirectController {
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class),
                     examples = @ExampleObject(name = "notFound", value = LinkApiExamples.NOT_FOUND)))
-    @GetMapping("/{shortCode:[0-9A-Za-z]{1,32}}")
+    @GetMapping("/{shortCode:[0-9A-Za-z_-]{1,32}}")
     ResponseEntity<Void> redirect(
-            @Parameter(description = "Short code (case-sensitive, letters and digits)",
+            @Parameter(description = "Short code or custom alias (case-sensitive; letters, digits, '-' and '_')",
                     example = LinkApiExamples.SHORT_CODE)
             @PathVariable String shortCode,
             HttpServletRequest request) {

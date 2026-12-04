@@ -36,7 +36,11 @@ class LinkController {
     }
 
     @Operation(summary = "Create a short link",
-            description = "Always creates a new 7-character short code, even for a URL shortened before. "
+            description = "Without an alias, always creates a new random 7-character short code, even for a URL "
+                    + "shortened before. With an optional `alias`, that exact (case-sensitive) short code is used: "
+                    + "3-32 letters, digits, '-' and '_', starting and ending with a letter or digit, and not a "
+                    + "reserved word (api, actuator, swagger-ui, swagger, v3, health, error, admin; any case). "
+                    + "A taken alias returns 409; it is never replaced with a random code. "
                     + "The URL must be absolute http(s), at most 2048 characters, and must not point at this service.")
     @ApiResponse(responseCode = "201", description = "Link created",
             headers = @Header(name = "Location", description = "URL of the new link's details",
@@ -44,13 +48,18 @@ class LinkController {
             content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = LinkResponse.class),
                     examples = @ExampleObject(name = "created", value = LinkApiExamples.LINK)))
-    @ApiResponse(responseCode = "400", description = "Invalid URL or request body",
+    @ApiResponse(responseCode = "400", description = "Invalid URL, alias or request body",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class),
                     examples = {
                             @ExampleObject(name = "invalidUrl", value = LinkApiExamples.INVALID_URL),
+                            @ExampleObject(name = "invalidAlias", value = LinkApiExamples.INVALID_ALIAS),
                             @ExampleObject(name = "validationFailed", value = LinkApiExamples.VALIDATION_FAILED)
                     }))
+    @ApiResponse(responseCode = "409", description = "The requested alias is already in use",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(name = "aliasTaken", value = LinkApiExamples.ALIAS_TAKEN)))
     @ApiResponse(responseCode = "503", description = "No unique short code found after 3 attempts; safe to retry",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemDetail.class),
@@ -58,9 +67,12 @@ class LinkController {
     @PostMapping
     ResponseEntity<LinkResponse> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
-                    examples = @ExampleObject(name = "create", value = LinkApiExamples.CREATE_REQUEST)))
+                    examples = {
+                            @ExampleObject(name = "create", value = LinkApiExamples.CREATE_REQUEST),
+                            @ExampleObject(name = "createWithAlias", value = LinkApiExamples.CREATE_WITH_ALIAS_REQUEST)
+                    }))
             @Valid @RequestBody CreateLinkRequest request) {
-        Link link = linkService.create(request.url());
+        Link link = linkService.create(request.url(), request.alias());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{shortCode}")
                 .buildAndExpand(link.getShortCode())

@@ -32,6 +32,7 @@ class LinkServiceTest {
             repository,
             generator,
             new LongUrlValidator(new AppProperties(URI.create("https://sho.rt"))),
+            new AliasValidator(),
             new ShortCodeProperties(7, 3),
             Clock.fixed(NOW, ZoneOffset.UTC),
             linkLookup);

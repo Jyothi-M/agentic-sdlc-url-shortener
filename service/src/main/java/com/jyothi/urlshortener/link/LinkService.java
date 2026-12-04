@@ -20,15 +20,18 @@ public class LinkService {
     private final LinkRepository repository;
     private final ShortCodeGenerator generator;
     private final LongUrlValidator urlValidator;
+    private final AliasValidator aliasValidator;
     private final ShortCodeProperties properties;
     private final Clock clock;
     private final LinkLookup linkLookup;
 
     public LinkService(LinkRepository repository, ShortCodeGenerator generator, LongUrlValidator urlValidator,
-                       ShortCodeProperties properties, Clock clock, LinkLookup linkLookup) {
+                       AliasValidator aliasValidator, ShortCodeProperties properties, Clock clock,
+                       LinkLookup linkLookup) {
         this.repository = repository;
         this.generator = generator;
         this.urlValidator = urlValidator;
+        this.aliasValidator = aliasValidator;
         this.properties = properties;
         this.clock = clock;
         this.linkLookup = linkLookup;
@@ -38,15 +41,49 @@ public class LinkService {
      * Validates the URL and stores it under a new random short code. Every call creates a new code,
      * even for a URL that was shortened before.
      *
-     * <p>Not {@code @Transactional} on purpose: each insert attempt runs in its own transaction
-     * (via {@code saveAndFlush}), because a unique violation aborts the surrounding Postgres
-     * transaction and would make a retry inside it impossible.
-     *
      * @throws InvalidUrlException         if the URL is not acceptable
      * @throws ShortCodeExhaustedException if every attempt collided with an existing code
      */
     public Link create(String longUrl) {
+        return create(longUrl, null);
+    }
+
+    /**
+     * Validates the URL and stores it under {@code alias} if one is given, otherwise under a new
+     * random short code. The URL is validated first, so an invalid URL is reported regardless of
+     * the alias.
+     *
+     * <p>A taken alias is detected from the database UNIQUE constraint (no check-then-insert) and is
+     * never retried or replaced with a random code.
+     *
+     * <p>Not {@code @Transactional} on purpose: each insert attempt runs in its own transaction
+     * (via {@code saveAndFlush}), because a unique violation aborts the surrounding Postgres
+     * transaction and would make a retry inside it impossible.
+     *
+     * @param alias custom short code, or {@code null} to generate one
+     * @throws InvalidUrlException         if the URL is not acceptable
+     * @throws InvalidAliasException       if the alias is malformed or reserved
+     * @throws AliasTakenException         if the alias is already used as a short code
+     * @throws ShortCodeExhaustedException if every generated code collided with an existing code
+     */
+    public Link create(String longUrl, String alias) {
         urlValidator.validate(longUrl);
+        if (alias == null) {
+            return createWithGeneratedCode(longUrl);
+        }
+        aliasValidator.validate(alias);
+        try {
+            return repository.saveAndFlush(new Link(alias, longUrl, clock.instant()));
+        } catch (DataIntegrityViolationException e) {
+            if (!isShortCodeCollision(e)) {
+                throw e;
+            }
+            log.info("Requested alias is already in use");
+            throw new AliasTakenException(alias);
+        }
+    }
+
+    private Link createWithGeneratedCode(String longUrl) {
         int maxAttempts = properties.maxAttempts();
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             String code = generator.generate();

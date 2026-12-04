@@ -102,6 +102,12 @@ curl http://localhost:8080/api/v1/links/Ab3dE9x
 # Click statistics -> 200 (clicks appear within moments of the redirect)
 curl http://localhost:8080/api/v1/links/Ab3dE9x/stats
 # {"shortCode":"Ab3dE9x","totalClicks":1,"uniqueVisitors":1,"clicksPerDay":[{"date":"2026-12-03","clicks":1}]}
+
+# Create with a custom alias -> 201 (3-32 letters, digits, '-', '_'; starts/ends with a letter or digit; case-sensitive)
+curl -i -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/sale","alias":"spring-sale"}' http://localhost:8080/api/v1/links
+# Location: http://localhost:8080/api/v1/links/spring-sale
+# {"shortCode":"spring-sale","shortUrl":"http://localhost:8080/spring-sale","longUrl":"https://example.com/sale",...}
 ```
 
 Errors are [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807) problem details (`application/problem+json`):
@@ -109,6 +115,11 @@ Errors are [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807) problem details (`
 ```bash
 curl -H 'Content-Type: application/json' -d '{"url":"ftp://example.com"}' http://localhost:8080/api/v1/links
 # 400 {"type":"about:blank","title":"Invalid URL","status":400,"detail":"URL must be absolute and use http or https.","instance":"/api/v1/links"}
+
+# Same alias again -> 409; reserved or malformed alias (e.g. "admin", "a.b") -> 400 "Invalid alias"
+curl -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/other","alias":"spring-sale"}' http://localhost:8080/api/v1/links
+# 409 {"type":"about:blank","title":"Alias already in use","status":409,"detail":"Alias 'spring-sale' is already in use.","instance":"/api/v1/links"}
 
 curl http://localhost:8080/NoSuch1
 # 404 {"type":"about:blank","title":"Link not found","status":404,"detail":"No link found for short code 'NoSuch1'.","instance":"/NoSuch1"}
