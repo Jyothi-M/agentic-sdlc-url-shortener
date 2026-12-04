@@ -107,6 +107,96 @@ class LinkServiceTest {
     }
 
     @Test
+    void createWithAliasStoresUrlUnderAliasWithoutGenerating() {
+        when(repository.saveAndFlush(any(Link.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Link link = service.create(URL, "Spring-Sale_26");
+
+        assertThat(link.getShortCode()).isEqualTo("Spring-Sale_26");
+        assertThat(link.getLongUrl()).isEqualTo(URL);
+        assertThat(link.getCreatedAt()).isEqualTo(NOW);
+        verify(repository, times(1)).saveAndFlush(any(Link.class));
+        verify(generator, never()).generate();
+    }
+
+    @Test
+    void createWithNullAliasGeneratesCode() {
+        when(generator.generate()).thenReturn("gen1234");
+        when(repository.saveAndFlush(any(Link.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(service.create(URL, null).getShortCode()).isEqualTo("gen1234");
+        verify(generator, times(1)).generate();
+    }
+
+    @Test
+    void createWithTakenAliasThrows409WithoutRetryOrFallback() {
+        when(repository.saveAndFlush(any(Link.class))).thenThrow(collision());
+
+        assertThatThrownBy(() -> service.create(URL, "taken-alias"))
+                .isInstanceOfSatisfying(AliasTakenException.class, e -> {
+                    assertThat(e.getStatusCode().value()).isEqualTo(409);
+                    assertThat(e.getBody().getTitle()).isEqualTo("Alias already in use");
+                    assertThat(e.getBody().getDetail()).isEqualTo("Alias 'taken-alias' is already in use.");
+                    assertThat(e.getAlias()).isEqualTo("taken-alias");
+                });
+        verify(repository, times(1)).saveAndFlush(any(Link.class));
+        verify(generator, never()).generate();
+    }
+
+    @Test
+    void createWithAliasRethrowsOtherIntegrityViolations() {
+        DataIntegrityViolationException other = new DataIntegrityViolationException("other",
+                new ConstraintViolationException("check failed", null, "ck_url_mapping_long_url_length"));
+        when(repository.saveAndFlush(any(Link.class))).thenThrow(other);
+
+        assertThatThrownBy(() -> service.create(URL, "my-alias")).isSameAs(other);
+        verify(repository, times(1)).saveAndFlush(any(Link.class));
+        verify(generator, never()).generate();
+    }
+
+    @Test
+    void createWithAliasRethrowsIntegrityViolationWithoutConstraintCause() {
+        DataIntegrityViolationException other = new DataIntegrityViolationException("no cause");
+        when(repository.saveAndFlush(any(Link.class))).thenThrow(other);
+
+        assertThatThrownBy(() -> service.create(URL, "my-alias")).isSameAs(other);
+    }
+
+    @Test
+    void createWithInvalidAliasThrows400WithoutSaving() {
+        assertThatThrownBy(() -> service.create(URL, "a.b"))
+                .isInstanceOfSatisfying(InvalidAliasException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+        verify(repository, never()).saveAndFlush(any(Link.class));
+        verify(generator, never()).generate();
+    }
+
+    @Test
+    void createWithBlankAliasIsRejectedNotTreatedAsAbsent() {
+        assertThatThrownBy(() -> service.create(URL, "")).isInstanceOf(InvalidAliasException.class);
+        assertThatThrownBy(() -> service.create(URL, "   ")).isInstanceOf(InvalidAliasException.class);
+        verify(repository, never()).saveAndFlush(any(Link.class));
+        verify(generator, never()).generate();
+    }
+
+    @Test
+    void createWithReservedAliasThrows400WithoutSaving() {
+        assertThatThrownBy(() -> service.create(URL, "Admin"))
+                .isInstanceOf(InvalidAliasException.class)
+                .hasMessage("Alias 'Admin' is reserved.");
+        verify(repository, never()).saveAndFlush(any(Link.class));
+    }
+
+    @Test
+    void createValidatesUrlBeforeAlias() {
+        assertThatThrownBy(() -> service.create("ftp://example.com", "valid-alias"))
+                .isInstanceOf(InvalidUrlException.class);
+        assertThatThrownBy(() -> service.create("ftp://example.com", "a.b"))
+                .isInstanceOf(InvalidUrlException.class);
+        verify(repository, never()).saveAndFlush(any(Link.class));
+    }
+
+    @Test
     void getByShortCodeReturnsLink() {
         Link link = new Link("abc1234", URL, NOW);
         when(repository.findByShortCode("abc1234")).thenReturn(Optional.of(link));
