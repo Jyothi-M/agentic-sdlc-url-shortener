@@ -115,6 +115,26 @@ intake → ambiguity-check ─(questions?)→ human clarifies → re-plan
    back every finished stage cleanly, leaving nothing behind. Correct and safe, but wasteful; see limitation 1.
 3. **CI infrastructure flake**: the agent PR's CI failed on Maven Central `HTTP 429` before compiling. Diagnosed from
    the job log and re-run; the orchestrator's own validation stage had already run `./mvnw verify` on the same commit.
+4. **A tool's stderr corrupting parsed output**: `gh` 2.106 prints a hint on stderr after `gh pr view`. The
+   orchestrator merged stdout and stderr and parsed the result as JSON, so final approval returned `500` and never
+   marked the draft PR ready. The approval itself was recorded, and the three PRs were marked ready by hand.
+   PR #19 keeps stdout and stderr separate: callers parse stdout, and error messages still include stderr. Its
+   regression test makes the `gh` stub print the same hint; against the old code the test fails with the production
+   error.
+
+**Metrics snapshot** from `GET /api/v1/metrics/summary`, captured on 2026-12-04 after the scenarios. It covers all
+7 real runs: the 3 successful scenario runs, 3 runs that failed on provider usage limits and 1 safe-stopped run.
+
+| Metric | Value | Reading |
+|---|---|---|
+| Success rate | **0.43** (3 of 7 terminal runs) | 3 succeeded, 3 failed, 1 halted. Every failure was external (usage limit) or a deliberate safe-stop. None was an agent or validation failure |
+| Retries per run | **1.14** (8 in total) | All 8 were in the usage-limit runs. The three successful runs needed **0 retries** |
+| Fallbacks per run | 0 | The fallback agent was never reached |
+| Re-plans per run | **0.86** (6 in total) | 4 from clarification answers, 2 from a design rejection |
+| Rollback frequency | **0.29**, 6 compensations in total | Every failed or halted run was rolled back cleanly, with no branches, worktrees or PRs left behind |
+| MTTR | **n/a**: 0 recovered, 4 unrecovered | No failed run was resumed. Failures were rolled back and the scenario re-run as a new run, which limitation 1 would change |
+| End-to-end latency | p50 **13.3 min**, p95 **29.2 min** including human wait; p50 **7.0 min**, p95 **17.0 min** excluding it | Human checkpoints (clarifications, approvals) are a large share of wall time |
+| Stage latency, p50 | implementation 158 s, tests 180 s, design 91 s, release-readiness 53 s, validation (`./mvnw verify`) 25 s, join 0.35 s, policy-scan 0.25 s | Agent stages dominate; the engine's own steps take well under a second |
 
 ## 5. Risks and trade-offs
 
@@ -142,10 +162,17 @@ intake → ambiguity-check ─(questions?)→ human clarifies → re-plan
 1. **Provider limits are treated as ordinary failures.** A usage-limit error consumes retries and ends in rollback.
    It should be classified as transient: pause the run and resume after the provider's reset time without spending
    retry budget.
-2. **Single instance** (see above); no authentication or authorization on the APIs or dashboard.
-3. **Agent sandboxing** is tool- and path-based, not a container per agent.
-4. **No money budget** per run, only call and turn limits.
-5. **Service limitations** (per-instance rate limits, IPv6 /64, ~1 s redirects during a Redis outage, public stats):
+2. **Clarification answers re-plan from ambiguity-check, so the requirement spec is not regenerated.** The
+   `clarifications` artifact invalidates ambiguity-check and everything after it, but `requirement-spec` from intake
+   keeps its original, pre-answer reading. Later stages see both and must reconcile them. In the aliases run
+   (`96c84531`), the spec still said letters and digits only, the answer allowed `-` and `_`, and the agents
+   correctly followed the clarifications. Release-readiness even flagged the mismatch for a human to confirm. That
+   worked, but it relies on the agents noticing. Fix: make clarifications re-plan from **intake**, so the spec is
+   regenerated with the answers and every later stage reads a spec that matches them.
+3. **Single instance** (see above); no authentication or authorization on the APIs or dashboard.
+4. **Agent sandboxing** is tool- and path-based, not a container per agent.
+5. **No money budget** per run, only call and turn limits.
+6. **Service limitations** (per-instance rate limits, IPv6 /64, ~1 s redirects during a Redis outage, public stats):
    see [service/docs/DECISIONS.md](../service/docs/DECISIONS.md#limitations-and-trade-offs).
 
 ## Setup
