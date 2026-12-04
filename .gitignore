@@ -4,8 +4,7 @@ target/
 .env
 
 # IntelliJ
-.idea/*
-!.idea/.gitignore
+.idea/
 *.iml
 
 # macOS

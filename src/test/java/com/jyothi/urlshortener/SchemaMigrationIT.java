@@ -1,34 +1,18 @@
-package com.example.urlshortener;
+package com.jyothi.urlshortener;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Boots the app against real Postgres + Redis and checks that the Flyway migrations
- * apply and enforce the schema-level decisions (unique short code, hashed IP only).
+ * Checks that the Flyway migrations apply and enforce the schema-level decisions
+ * (unique short code, hashed IP only).
  */
-@SpringBootTest
-@Testcontainers
-class SchemaMigrationIT {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @Container
-    @ServiceConnection(name = "redis")
-    static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
+class SchemaMigrationIT extends IntegrationTestBase {
 
     @Autowired
     JdbcTemplate jdbc;

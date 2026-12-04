@@ -32,7 +32,7 @@ Swagger UI: `http://localhost:8080/swagger-ui.html` · OpenAPI JSON: `/v3/api-do
 ## Architecture: package by feature
 
 ```
-com.example.urlshortener
+com.jyothi.urlshortener
 ├── link/        # create short links, resolve + redirect (controller, service, repository, entity, DTOs)
 ├── analytics/   # record click events, expose click stats
 └── common/      # cross-cutting: error handling, rate limiting, config, IP hashing, clock
@@ -52,8 +52,9 @@ Rules:
 | Decision | Choice | Why |
 |---|---|---|
 | Short code | 7-char random **base62** via `SecureRandom` | 62^7 ≈ 3.5 trillion codes; random (not sequential) so codes are not enumerable/guessable. |
-| Uniqueness | `UNIQUE` constraint on `url_mapping.short_code`; on violation **retry up to 3 times**, then fail with 503 | The DB is the source of truth for uniqueness; no check-then-insert race. Collisions are astronomically rare, so 3 retries is plenty. |
+| Uniqueness | `UNIQUE` constraint on `url_mapping.short_code`; on violation retry with a new code, **3 attempts in total** (`app.short-code.max-attempts`), then fail with 503 | The DB is the source of truth for uniqueness; no check-then-insert race. Collisions are astronomically rare, so 3 attempts is plenty. |
 | Redirect status | **302 Found** (never 301) + `Cache-Control: no-store` | 301 is cached by browsers, so repeat clicks would never hit us and analytics would undercount. |
+| URL validation | Absolute `http`/`https` with a host, max 2048 chars; **reject URLs pointing at our own host** (`app.base-url`) | Shortening our own short links can create redirect loops and hides the real destination. |
 | Duplicate long URLs | Each submission gets a **new code** | Keeps creation a pure insert (no lookup/dedup race), and per-submission analytics stay separate. |
 | Auth | **None** for now | Out of scope for Layer 1. Rate limiting is the abuse control. |
 | IP storage | Store **HMAC-SHA256(ip, secret)** hex in `click_event.ip_hash`; **never** the raw IP | Privacy. A plain SHA-256 of an IPv4 address is reversible by brute force (only 2^32 inputs), so a server-side secret (`app.analytics.ip-hash-secret`) is required. |
@@ -79,4 +80,8 @@ Do not add these features unless the task explicitly asks for them.
 - Configuration goes in `application.yml` under the `app.*` prefix, bound to `@ConfigurationProperties`
   records; secrets come from environment variables.
 - Errors are returned as RFC 7807 `ProblemDetail` via a single `@RestControllerAdvice` in `common/`.
+  Feature packages signal HTTP errors by throwing subclasses of Spring's `ErrorResponseException`
+  (e.g. `LinkNotFoundException`), so `common/` never imports feature exception types.
+- Integration tests extend `IntegrationTestBase` (shared Postgres + Redis containers, started once
+  per JVM). Don't assume an empty database: use unique short codes per test.
 - Keep `mvn verify` green before considering a task done.

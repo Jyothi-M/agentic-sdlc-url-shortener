@@ -48,7 +48,7 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
   short-code:
     length: 7
-    max-attempts: 3                # retries on unique-constraint collision
+    max-attempts: 3                # total insert attempts on unique-constraint collision, then 503
   rate-limit:
     create-links:
       capacity: 20                 # requests per client IP...
